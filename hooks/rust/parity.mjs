@@ -23,7 +23,7 @@ const wsParent = path.dirname(ws);
 const guessRoot = path.join(path.dirname(wsParent), 'zz-gone', path.basename(ws), 'src', 'links.js');
 
 const cases = [];
-const add = (name, hook, input, env = {}) => cases.push({ name, hook, input, env });
+const add = (name, hook, input, env = {}, own = false) => cases.push({ name, hook, input, env, own });
 
 add('phase: orchestrator', 'phase-reminder', { hook_event_name: 'SessionStart', agent_type: A('orchestrator') });
 add('phase: explorer', 'phase-reminder', { hook_event_name: 'SessionStart', agent_type: A('explorer') });
@@ -75,10 +75,40 @@ writeFileSync(path.join(ws, 'bad.jsonc'), '{"a":1,}');
 for (const f of ['ok.json', 'bad.JSON', 'bad.jsonc', 'missing.json'])
   add(`check-json: ${f}`, 'check-json', base({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: path.join(ws, f) } }));
 
+// council-nudge: the once-per-session marker is a file in the OS temp dir shared by both
+// implementations, so each implementation gets its OWN session_id (suffix -node / -rust) for every case
+// (own: true). The repeat-suppression cases run per implementation below. Base ids are unique per run (pid + counter).
+let sidN = 0;
+const sid = () => `parity-${process.pid}-${++sidN}`;
+const cfgOn = mkdtempSync(path.join(tmpdir(), 'cfg-on-'));
+mkdirSync(path.join(cfgOn, 'skills', 'council'), { recursive: true });
+writeFileSync(path.join(cfgOn, 'skills', 'council', 'SKILL.md'), 'x');
+const cfgOff = mkdtempSync(path.join(tmpdir(), 'cfg-off-'));
+const ups = (prompt, over = {}) => ({ hook_event_name: 'UserPromptSubmit', prompt, session_id: sid(), ...over });
+const ON = { CLAUDE_CONFIG_DIR: cfgOn };
+const OFF = { CLAUDE_CONFIG_DIR: cfgOff };
+const nudge = (name, input, env = ON) => add(`council: ${name}`, 'council-nudge', input, env, true);
+nudge('trigger hit', ups('get a second opinion on this design'));
+nudge('trigger, mixed case', ups('Convene the COUNCIL please'));
+nudge('no trigger', ups('rename this variable'));
+nudge('indonesian keyword', ups('minta konsensus dari beberapa model'));
+nudge('slash command', ups('/review the council output'));
+nudge('slash command with colon', ups('  /lil-slim:x consensus'));
+nudge('keyword only in fenced block', ups('look at this\n```\nconsensus panel\n```\nthanks'));
+nudge('keyword only in inline code', ups('what does `councils` do here'));
+nudge('keyword outside and inside code', ups('`x` but we need a roundtable'));
+nudge('empty session_id', ups('second opinion', { session_id: '' }));
+nudge('missing session_id', ups('second opinion', { session_id: undefined }));
+nudge('session_id sanitized', ups('second opinion', { session_id: `../${sid()}!` }));
+nudge('wrong event', ups('second opinion', { hook_event_name: 'SessionStart' }));
+nudge('no prompt', ups(undefined));
+nudge('skill missing', ups('second opinion'), OFF);
+
 const results = [];
 for (const c of cases) {
-  const n = node(c.hook, c.input, c.env);
-  const r = rust(c.hook, c.input, c.env);
+  const withSid = (suffix) => (c.own && c.input.session_id ? { ...c.input, session_id: c.input.session_id + suffix } : c.input);
+  const n = node(c.hook, withSid('-node'), c.env);
+  const r = rust(c.hook, withSid('-rust'), c.env);
   const same = norm(n.stdout) === norm(r.stdout) && n.status === 0 && r.status === 0;
   results.push({ ...c, same, n: norm(n.stdout).slice(0, 170), r: norm(r.stdout).slice(0, 170), rs: r.status, ns: n.status });
 }
@@ -102,6 +132,15 @@ for (let i = 1; i <= 4; i++) rust('tool-loop-guard', base({ hook_event_name: 'Po
 const nodeAfterRust = node('tool-loop-guard', base({ hook_event_name: 'PostToolUse', tool_name: 'Read', tool_input: { file_path: 'x' }, tool_response: { c: 1 } }), { CLAUDE_PLUGIN_DATA: sx });
 const nodePre = node('tool-loop-guard', base({ hook_event_name: 'PreToolUse', tool_name: 'Read', tool_input: { file_path: 'x' } }), { CLAUDE_PLUGIN_DATA: sx });
 results.push({ name: 'loop: Node continues Rust state (5th post, then pre denies)', same: /5 times/.test(nodeAfterRust.stdout) && /"deny"/.test(nodePre.stdout), n: norm(nodePre.stdout).slice(0, 120), r: '', ns: 0, rs: 0 });
+
+// council-nudge repeat: the second call in the same session must be silent; one session per implementation.
+for (const [name, env, nudged] of [['repeat in same session', ON, true], ['repeat with skill missing stays silent', OFF, false]]) {
+  const base = sid();
+  const twice = (fn, suffix) => [0, 1].map(() => norm(fn('council-nudge', ups('second opinion', { session_id: base + suffix }), env).stdout));
+  const [n1, n2] = twice(node, '-node');
+  const [r1, r2] = twice(rust, '-rust');
+  results.push({ name: `council: ${name}`, same: n1 === r1 && n2 === '' && r2 === '' && (n1 !== '') === nudged, n: `${n1.slice(0, 60)} | ${n2}`, r: `${r1.slice(0, 60)} | ${r2}`, ns: 0, rs: 0 });
+}
 
 const bad = results.filter((x) => !x.same);
 console.log(`parity: ${results.length - bad.length}/${results.length} identical`);

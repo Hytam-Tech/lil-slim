@@ -11,7 +11,7 @@ Plain markdown, JSON and dependency-free Node scripts: no build, no
 |---|---|
 | Agents (7): `orchestrator`; specialists `explorer`, `oracle`, `designer`, `fixer`, `observer`, `validator` | `agents/*.md` |
 | Skills (6): `ai-estimates`, `deanchor`, `preset`, `simplify`, `step-back`, `worktrees` | `skills/*/SKILL.md` |
-| Hooks (8): `phase-reminder`, `search-path-guard`, `tool-loop-guard`, `absolute-path-rescue`, `readonly-shell-guard`, `guard-destructive`, `guard-secrets`, `check-json` | `hooks/hooks.json`, all launched via `run.sh` |
+| Hooks (9): `phase-reminder`, `search-path-guard`, `tool-loop-guard`, `absolute-path-rescue`, `readonly-shell-guard`, `guard-destructive`, `guard-secrets`, `check-json`, `council-nudge` | `hooks/hooks.json`, all launched via `run.sh` |
 | Extras, not loaded by the plugin: agents `arbiter`, `hunter`, `janitor`, `paladin`, `proctor`, `chronicler`, `documenter`, `debugger`, `council`, `councillor`, `skeptic`, `fast-generic`; the plan-and-execute workflow skills, `council`, `using-lil-slim` | `extras/agents/`, `extras/skills/` |
 | MCP: `context7`, `gh_grep` (no API key) | `.mcp.json` |
 
@@ -101,6 +101,8 @@ The path and loop guards only act for agents defined in this plugin; plain `clau
 sessions and other plugins' agents are untouched. `readonly-shell-guard` matches `arbiter`, `hunter` and `proctor` by name, bare or `lil-slim:`-prefixed, so it also covers the user-scope copies from `extras/`. `guard-destructive`, `guard-secrets` and `check-json` apply to every session. Loop-guard state lives in
 `${CLAUDE_PLUGIN_DATA}` and is capped at 64 small files.
 
+`council-nudge` (`UserPromptSubmit`, every session) matches consensus keywords in the prompt (`council`, `consensus`, `second opinion`, `roundtable`, `multi-model`, `panel`, `deliberate`, plus Indonesian `konsensus`, `pendapat kedua`, `dewan`) and injects a one-line reminder that the `council` skill exists. Code blocks, inline code and slash-command prompts are ignored. It fires at most once per session (marker `lil-slim-council-<session_id>` in the OS temp dir) and stays silent unless the `council` skill is installed: plugin `skills/council/` or `~/.claude/skills/council/` (`$CLAUDE_CONFIG_DIR` if set).
+
 ## Safety notes
 
 - **Read-only is enforced, not just requested.** `arbiter`, `hunter` and `proctor` keep `Bash` so they can inspect the repo and run tests; a `PreToolUse` hook (`readonly-shell-guard`) denies shell commands that write: `rm`, `mv`, redirects to files, `git commit/checkout/reset/stash/push`, `sed -i`, package installs, and inline `node -e`/`python -c` that write files. Writes under the OS temp directory are allowed. It is a seatbelt against accidents, not a sandbox: a script file you ask it to run, or a command it cannot parse, is not inspected. `validator` is deliberately not restricted because its job is to run builds and tests, which write artifacts.
@@ -109,11 +111,11 @@ sessions and other plugins' agents are untouched. `readonly-shell-guard` matches
 
 ## Hooks: prebuilt Rust, Node as fallback
 
-All eight hooks ship as one small Rust binary per platform in `hooks/bin/` (`linux-x64`, `linux-arm64`, `darwin-arm64`, `darwin-x64`, `windows-x64`; about 1-1.5 MB each). `hooks/scripts/run.sh` picks the one for your OS and CPU. **Node.js is not needed** on those platforms.
+All nine hooks ship as one small Rust binary per platform in `hooks/bin/` (`linux-x64`, `linux-arm64`, `darwin-arm64`, `darwin-x64`, `windows-x64`; about 1-1.5 MB each). `hooks/scripts/run.sh` picks the one for your OS and CPU. **Node.js is not needed** on those platforms.
 
 - **Fallback:** on any other platform, if the binary cannot start, or if it exits 3 (an older binary that does not know the hook), `run.sh` runs the equivalent Node scripts (Node 18+). If neither is available the hooks stay silent and SessionStart tells you once.
 - **Never blocks:** a crashing or missing hook never produces an error exit.
-- **Same behavior:** `hooks/rust/parity.mjs` feeds 140 events to both implementations and requires identical output. CI runs it against the committed binaries natively on all five platforms.
+- **Same behavior:** `hooks/rust/parity.mjs` feeds 157 events to both implementations and requires identical output. CI runs it against the committed binaries natively on all five platforms.
 - **Integrity:** `hooks/bin/SHA256SUMS` lists every binary, and `hooks/bin/BUILD.json` records a hash of the exact Rust sources they were built from. A test fails if `hooks/rust` changes without the binaries being rebuilt.
 - **Built in CI, not on a laptop:** the `binaries` workflow builds all five from the locked sources (static where the platform allows; macOS binaries link only the system libSystem). Rebuild with the workflow, download the artifacts, then `node hooks/rust/update-binaries.mjs <artifacts-dir>` and review the change as a normal pull request.
 - **Trust:** the binaries are opaque. To audit one, build `hooks/rust` yourself (`cargo build --release --locked`) and compare its behavior with `parity.mjs`; byte-identical rebuilds are not guaranteed across toolchains. Remove `hooks/bin` to force the Node scripts.
