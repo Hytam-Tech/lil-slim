@@ -1,0 +1,5 @@
+{
+  "cheap":    { "explorer": "haiku",  "oracle": "sonnet", "designer": "sonnet", "fixer": "haiku",  "observer": "haiku" },
+  "balanced": { "explorer": "haiku",  "oracle": "sonnet", "designer": "sonnet", "fixer": "sonnet", "observer": "haiku" },
+  "max":      { "explorer": "sonnet", "oracle": "opus",   "designer": "opus",   "fixer": "opus",   "observer": "sonnet" }
+}
