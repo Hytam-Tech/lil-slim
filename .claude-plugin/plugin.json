@@ -1,6 +1,6 @@
 {
   "name": "lil-slim",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "description": "Lightweight orchestrator + specialist workflow for Claude Code: 7 agents, 6 skills, 8 hooks (extras/ holds the rest). Ported from oh-my-opencode-slim.",
   "author": { "name": "v0rein" },
   "homepage": "https://github.com/v0rein/lil-slim",
