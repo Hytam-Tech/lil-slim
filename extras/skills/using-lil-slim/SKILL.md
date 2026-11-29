@@ -27,22 +27,22 @@ Skills set the process. The agents do the work: dispatch them with the Agent too
 
 | Situation | Skill | Agents it uses |
 |---|---|---|
-| New feature, vague or undecided request | `lil-slim:brainstorming` | `oracle` (builder check), `designer` (UI mockups) |
-| Settled spec, multi-step work | `lil-slim:writing-plans` | `explorer` (recon) |
-| A plan file exists, or a large multi-phase effort | `lil-slim:subagent-driven-development` | `fixer` implements, `arbiter` reviews, `validator` runs tests |
-| Bug, failing test, odd behavior, patches piling up | `lil-slim:systematic-debugging` | `explorer`, `debugger` (runtime), `validator` |
-| Writing code | `lil-slim:test-driven-development` | `fixer` |
-| About to claim done or passing | `lil-slim:verification-before-completion` | `validator` |
-| Work needs review, or feedback arrives | `lil-slim:requesting-code-review`, `lil-slim:receiving-code-review` | `arbiter`, plus `hunter`, `paladin`, `proctor`, `janitor` |
-| Tests pass, decide how to integrate | `lil-slim:finishing-a-development-branch` | none |
-| High-stakes decision | `lil-slim:council` | `councillor`, `council` |
+| New feature, vague or undecided request | `brainstorming` | `oracle` (builder check), `designer` (UI mockups) |
+| Settled spec, multi-step work | `writing-plans` | `explorer` (recon) |
+| A plan file exists, or a large multi-phase effort | `subagent-driven-development` | `fixer` implements, `arbiter` reviews, `validator` runs tests |
+| Bug, failing test, odd behavior, patches piling up | `systematic-debugging` | `explorer`, `debugger` (runtime), `validator` |
+| Writing code | `test-driven-development` | `fixer` |
+| About to claim done or passing | `verification-before-completion` | `validator` |
+| Work needs review, or feedback arrives | `requesting-code-review`, `receiving-code-review` | `arbiter`, plus `hunter`, `paladin`, `proctor`, `janitor` |
+| Tests pass, decide how to integrate | `finishing-a-development-branch` | none |
+| High-stakes decision | `council` | `councillor`, `council` |
 | Parallel or risky work needs isolation | `lil-slim:worktrees` | none |
 
 ## Cost discipline
 
 Skills and their ledgers cost context on every later call. Spend it where it pays. You still run the tests, review, and verify; this only avoids doing the same thing twice.
 
-- **A plan that already says to write the failing test first**, run it, then implement, already contains the TDD loop. Follow the plan and do not load `lil-slim:test-driven-development`.
+- **A plan that already says to write the failing test first**, run it, then implement, already contains the TDD loop. Follow the plan and do not load `test-driven-development`.
 - **Small plans, up to 3 tasks:** skip the `sdd workspace` and its ledger. Work the tasks in order, commit each, run the tests yourself, and review once at the end.
 - **4 or more tasks, or any plan that may be interrupted** (long running, risky, spans compaction): keep the full process with the ledger so work can resume.
 

@@ -6,7 +6,7 @@ ship migration, or sustained coordination across specialist lanes. Never infer
 it merely because a task touches multiple files; skip it for trivial edits,
 quick docs changes, simple bug fixes, or routine bounded features.
 
-Each pass is one plan: write it with lil-slim:writing-plans and run it with
+Each pass is one plan: write it with writing-plans and run it with
 the main SDD process. This file adds only what sits above the plans.
 
 ## Work Like a Painter

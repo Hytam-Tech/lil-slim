@@ -56,7 +56,7 @@ independently testable deliverable.
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use lil-slim:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** [One sentence describing what this builds]
 
@@ -198,7 +198,7 @@ them to review the plan and choose an execution method before implementation.
 **"Plan complete and saved to `docs/lil-slim/plans/<filename>.md`. Please review the plan. Does it capture what you want?"**
 
 **If Subagent-driven chosen:**
-- **REQUIRED SUB-SKILL:** Use lil-slim:subagent-driven-development
+- **REQUIRED SUB-SKILL:** Use subagent-driven-development
 
 **If Native chosen:**
-- Implement the tasks yourself in order with the same lil-slim:subagent-driven-development workspace and ledger, then one final review
+- Implement the tasks yourself in order with the same subagent-driven-development workspace and ledger, then one final review

@@ -33,7 +33,7 @@ stop and ask.
 ## When to Use
 
 - Have a plan with tasks: use this skill.
-- No plan yet: brainstorm or write one first (lil-slim:brainstorming, lil-slim:writing-plans).
+- No plan yet: brainstorm or write one first (brainstorming, writing-plans).
 - Effort too large for one plan (a subsystem, a migration, several phases with
   review gates): read [references/multi-phase.md](references/multi-phase.md)
   and run each pass as its own plan through this process.
@@ -62,7 +62,7 @@ digraph process {
     "More tasks remain?" [shape=diamond];
     "Final review and finish: read references/final-review.md" [shape=box];
     "Final review clean: delete this plan's workspace" [shape=box];
-    "Use lil-slim:finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
+    "Use finishing-a-development-branch" [shape=box style=filled fillcolor=lightgreen];
 
     "Setup: worktree, ledger check, read plan, pre-flight review" -> "Dispatch implementer subagent (./implementer-prompt.md)";
     "Dispatch implementer subagent (./implementer-prompt.md)" -> "Implementer asks questions?";
@@ -78,7 +78,7 @@ digraph process {
     "More tasks remain?" -> "Dispatch implementer subagent (./implementer-prompt.md)" [label="yes"];
     "More tasks remain?" -> "Final review and finish: read references/final-review.md" [label="no"];
     "Final review and finish: read references/final-review.md" -> "Final review clean: delete this plan's workspace";
-    "Final review clean: delete this plan's workspace" -> "Use lil-slim:finishing-a-development-branch";
+    "Final review clean: delete this plan's workspace" -> "Use finishing-a-development-branch";
 }
 ```
 

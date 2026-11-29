@@ -17,7 +17,8 @@ const CORE = [
 function files(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 }
-const coreFiles = () => CORE.flatMap((n) => files(path.join(root, 'skills', n)));
+const extrasSkills = path.join(root, 'extras', 'skills');
+const coreFiles = () => CORE.flatMap((n) => files(path.join(extrasSkills, n)));
 const text = (f) => readFileSync(f, 'utf8');
 
 function findBash() {
@@ -25,8 +26,8 @@ function findBash() {
   return c.find((x) => existsSync(x));
 }
 
-test('the nine workflow skills ship with a SKILL.md each', () => {
-  for (const n of CORE) assert.ok(existsSync(path.join(root, 'skills', n, 'SKILL.md')), n);
+test('the nine workflow skills ship in extras/skills with a SKILL.md each', () => {
+  for (const n of CORE) assert.ok(existsSync(path.join(extrasSkills, n, 'SKILL.md')), n);
 });
 
 test('no trace of the original plugin name, its state dir, or generic agents remains', () => {
@@ -39,12 +40,12 @@ test('no trace of the original plugin name, its state dir, or generic agents rem
   }
 });
 
-test('every lil-slim:<name> reference resolves to a shipped skill or agent', () => {
+test('every lil-slim:<name> reference resolves to a core skill or agent; extras are bare names', () => {
   const skills = new Set(readdirSync(path.join(root, 'skills')));
   const agents = new Set(readdirSync(path.join(root, 'agents')).map((f) => f.replace(/\.md$/, '')));
   for (const f of coreFiles()) {
     for (const m of text(f).matchAll(/lil-slim:([a-z][a-z0-9-]*)/g)) {
-      assert.ok(skills.has(m[1]) || agents.has(m[1]), `${path.relative(root, f)}: unknown lil-slim:${m[1]}`);
+      assert.ok(skills.has(m[1]) || agents.has(m[1]), `${path.relative(root, f)}: unknown or extras lil-slim:${m[1]}`);
     }
   }
 });
@@ -57,27 +58,27 @@ test('helper scripts run through run.sh sdd, never as bare bash scripts', () => 
     assert.doesNotMatch(t, /`scripts\/(task-start|task-done|task-brief|review-package|sdd-workspace|sdd-repo)/, `${rel}: bare script path`);
     assert.doesNotMatch(t, /\.\.\/subagent-driven-development\/scripts/, `${rel}: relative script path`);
   }
-  const sdd = text(path.join(root, 'skills', 'subagent-driven-development', 'SKILL.md'));
+  const sdd = text(path.join(extrasSkills, 'subagent-driven-development', 'SKILL.md'));
   assert.match(sdd, /\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/scripts\/run\.sh" sdd/, 'no resolved sdd command');
-  assert.ok(!existsSync(path.join(root, 'skills', 'subagent-driven-development', 'scripts')), 'bash scripts must not ship');
+  assert.ok(!existsSync(path.join(extrasSkills, 'subagent-driven-development', 'scripts')), 'bash scripts must not ship');
 });
 
-test('delegation targets are lil-slim agents', () => {
+test('delegation targets: core agents prefixed, extras agents by bare name', () => {
   const need = {
     'subagent-driven-development/implementer-prompt.md': 'lil-slim:fixer',
-    'subagent-driven-development/task-reviewer-prompt.md': 'lil-slim:arbiter',
-    'subagent-driven-development/re-review-prompt.md': 'lil-slim:arbiter',
-    'requesting-code-review/code-reviewer.md': 'lil-slim:arbiter',
+    'subagent-driven-development/task-reviewer-prompt.md': '`arbiter`',
+    'subagent-driven-development/re-review-prompt.md': '`arbiter`',
+    'requesting-code-review/code-reviewer.md': '`arbiter`',
     'brainstorming/builder-check-prompt.md': 'lil-slim:oracle',
   };
   for (const [f, agent] of Object.entries(need)) {
-    assert.match(text(path.join(root, 'skills', f)), new RegExp(agent), f);
+    assert.match(text(path.join(extrasSkills, f)), new RegExp(agent), f);
   }
 });
 
 test('plan and spec output locations use the lil-slim docs folder', () => {
-  assert.match(text(path.join(root, 'skills', 'writing-plans', 'SKILL.md')), /docs\/lil-slim\/plans\//);
-  assert.match(text(path.join(root, 'skills', 'brainstorming', 'SKILL.md')), /docs\/lil-slim\/specs\//);
+  assert.match(text(path.join(extrasSkills, 'writing-plans', 'SKILL.md')), /docs\/lil-slim\/plans\//);
+  assert.match(text(path.join(extrasSkills, 'brainstorming', 'SKILL.md')), /docs\/lil-slim\/specs\//);
 });
 
 // ---- run.sh sdd mode -------------------------------------------------------
