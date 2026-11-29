@@ -2,6 +2,7 @@
 name: explorer
 description: Fast read-only research. Use to locate code ("where is X", "find Y"), map unfamiliar areas, or look up external docs/library behavior. Not for edits.
 model: haiku
+effort: low
 disallowedTools: Edit, Write, NotebookEdit, Agent, Bash, PowerShell, Monitor
 ---
 

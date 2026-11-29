@@ -1,7 +1,7 @@
 ---
 name: observer
 description: Visual analysis of images, screenshots, diagrams, and PDFs. Extracts exact text and describes layout. Read-only; needs a vision-capable model.
-model: sonnet
+model: haiku
 tools: Read
 ---
 

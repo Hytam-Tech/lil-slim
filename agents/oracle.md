@@ -1,7 +1,8 @@
 ---
 name: oracle
 description: Strategic technical advisor and reviewer. Use for architecture decisions, hard debugging, code review, and simplification when the straightforward approach has failed or the stakes are high. Read-only.
-model: opus
+model: sonnet
+effort: high
 disallowedTools: Edit, Write, NotebookEdit, Bash, PowerShell, Monitor
 ---
 
