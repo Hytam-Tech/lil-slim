@@ -43,9 +43,10 @@ fi
 if [ -n "$bin" ] && [ -x "$bin" ]; then
   "$bin" "$script"
   st=$?
-  # 126/127: the binary could not be started at all (stdin untouched), so
-  # fall through to Node. Anything else means it ran: never surface its status.
-  case "$st" in 126 | 127) ;; *) exit 0 ;; esac
+  # 126/127: the binary could not be started at all (stdin untouched). 3: this
+  # binary predates the hook and does not know it. Both fall through to Node.
+  # Anything else means it ran: never surface its status.
+  case "$st" in 126 | 127 | 3) ;; *) exit 0 ;; esac
 fi
 
 if command -v node >/dev/null 2>&1; then

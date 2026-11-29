@@ -1,15 +1,20 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { decide } from '../hooks/scripts/skill-bootstrap.mjs';
+import { decide as rawDecide } from '../hooks/scripts/skill-bootstrap.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(path.join(root, f), 'utf8');
-const SKILL = 'skills/using-lil-slim/SKILL.md';
+const SKILL = 'extras/skills/using-lil-slim/SKILL.md';
+// the skill ships under extras/ now; decide() reads <root>/skills/using-lil-slim/SKILL.md
+const fixture = mkdtempSync(path.join(tmpdir(), 'lil-boot-fx-'));
+mkdirSync(path.join(fixture, 'skills', 'using-lil-slim'), { recursive: true });
+copyFileSync(path.join(root, SKILL), path.join(fixture, 'skills', 'using-lil-slim', 'SKILL.md'));
+const decide = (input, deps = {}) => rawDecide(input, { root: fixture, ...deps });
 const WORKFLOW = [
   'brainstorming', 'writing-plans', 'subagent-driven-development',
   'systematic-debugging', 'test-driven-development',
@@ -27,7 +32,8 @@ test('using-lil-slim is a real skill with the right name and trigger', () => {
 
 test('it routes every workflow skill and names the agent that does the work', () => {
   const t = read(SKILL);
-  for (const s of [...WORKFLOW, 'council', 'worktrees']) assert.match(t, new RegExp(`lil-slim:${s}`), s);
+  for (const s of [...WORKFLOW, 'council']) assert.match(t, new RegExp(`\`${s}\``), s);
+  assert.match(t, /`lil-slim:worktrees`/);
   for (const a of ['oracle', 'designer', 'explorer', 'fixer', 'arbiter', 'validator', 'debugger', 'hunter', 'paladin', 'proctor', 'janitor']) {
     assert.match(t, new RegExp(`\`${a}\``), `agent ${a} not mentioned`);
   }
@@ -48,6 +54,8 @@ test('every lil-slim:<name> in it resolves, and nothing mentions the original pl
   const skills = new Set(readdirSync(path.join(root, 'skills')));
   const agents = new Set(readdirSync(path.join(root, 'agents')).map((f) => f.replace(/\.md$/, '')));
   for (const m of t.matchAll(/lil-slim:([a-z][a-z0-9-]*)/g)) assert.ok(skills.has(m[1]) || agents.has(m[1]), m[1]);
+  // extras are user scope: never referenced with the plugin prefix
+  for (const e of readdirSync(path.join(root, 'extras', 'skills'))) assert.doesNotMatch(t, new RegExp(`lil-slim:${e}\b`), e);
 });
 
 test('it stays small, because it is injected at the start of every session', () => {
@@ -60,7 +68,7 @@ test('SessionStart for the orchestrator injects the skill, wrapped like the orig
   const c = ctx(out);
   assert.equal(out.hookSpecificOutput.hookEventName, 'SessionStart');
   assert.match(c, /^<EXTREMELY_IMPORTANT>\nYou have lil-slim skills\./);
-  assert.match(c, /lil-slim:using-lil-slim/);
+  assert.match(c, /using-lil-slim/);
   assert.match(c, /ABSOLUTELY MUST invoke/);
   assert.match(c, /<\/EXTREMELY_IMPORTANT>$/);
 });
@@ -99,12 +107,9 @@ test('a missing or empty skill file never breaks the session', () => {
 });
 
 // ---- wiring ---------------------------------------------------------------
-test('hooks.json runs skill-bootstrap on SessionStart through run.sh', () => {
-  const hooks = JSON.parse(read('hooks/hooks.json')).hooks;
-  const g = hooks.SessionStart.find((x) => x.hooks.some((h) => /skill-bootstrap/.test(h.command)));
-  assert.ok(g, 'no skill-bootstrap group');
-  assert.equal(g.matcher, 'startup|resume|clear|compact');
-  assert.match(g.hooks[0].command, /run\.sh" skill-bootstrap/);
+test('hooks.json does not wire skill-bootstrap, and README marks it inactive', () => {
+  assert.doesNotMatch(read('hooks/hooks.json'), /skill-bootstrap/);
+  assert.match(read('README.md'), /## Skills load automatically \(extras, inactive\)/);
 });
 
 test('the orchestrator no longer carries its own copy of the routing', () => {
@@ -127,7 +132,7 @@ test('a plan that already says write-the-test-first does not load the TDD skill 
   const t = sk();
   assert.match(t, /Cost discipline/);
   assert.match(t, /already (says|spells|contains).{0,60}(failing )?test/i);
-  assert.match(t, /do not load `lil-slim:test-driven-development`/i);
+  assert.match(t, /do not load `test-driven-development`/i);
 });
 
 test('small plans skip the ledger and workspace', () => {

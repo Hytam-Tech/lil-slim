@@ -9,17 +9,26 @@ const skillsDir = path.join(root, 'skills');
 const FORBIDDEN =
   /task_status|task_cancel|task_reply|apply_patch|wait_for_user|OpenCode|oh-my-opencode|@explorer|@fixer|@oracle|@designer|@observer/;
 
-const names = readdirSync(skillsDir, { withFileTypes: true })
-  .filter((d) => d.isDirectory())
-  .map((d) => d.name)
-  .sort();
+const extrasDir = path.join(root, 'extras', 'skills');
+const dirs = (d) =>
+  readdirSync(d, { withFileTypes: true })
+    .filter((x) => x.isDirectory())
+    .map((x) => x.name)
+    .sort();
+const coreNames = dirs(skillsDir);
+const extraNames = dirs(extrasDir);
+const names = [...coreNames, ...extraNames];
+const skillPath = (n) =>
+  path.join(coreNames.includes(n) ? skillsDir : extrasDir, n, 'SKILL.md');
 
-test('exactly the fourteen shipped skills', () => {
-  assert.deepEqual(names, [
-    'ai-estimates',
+test('exactly six core skills ship in skills/', () => {
+  assert.deepEqual(coreNames, ['ai-estimates', 'deanchor', 'preset', 'simplify', 'step-back', 'worktrees']);
+});
+
+test('exactly eleven extra skills ship in extras/skills/', () => {
+  assert.deepEqual(extraNames, [
     'brainstorming',
     'council',
-    'deanchor',
     'finishing-a-development-branch',
     'receiving-code-review',
     'requesting-code-review',
@@ -28,14 +37,13 @@ test('exactly the fourteen shipped skills', () => {
     'test-driven-development',
     'using-lil-slim',
     'verification-before-completion',
-    'worktrees',
     'writing-plans',
   ]);
 });
 
 test('each SKILL.md has name = dir, description, and no OpenCode vocabulary', () => {
   for (const n of names) {
-    const text = readFileSync(path.join(skillsDir, n, 'SKILL.md'), 'utf8');
+    const text = readFileSync(skillPath(n), 'utf8');
     const m = text.match(/^---\nname: (.+)\ndescription: (.+)\n---\n/);
     assert.ok(m, `${n}: frontmatter`);
     assert.equal(m[1].trim(), n);
@@ -46,21 +54,21 @@ test('each SKILL.md has name = dir, description, and no OpenCode vocabulary', ()
 
 test('no OpenCode-era branch prefix or activation-prompt wording', () => {
   const wt = readFileSync(path.join(skillsDir, 'worktrees', 'SKILL.md'), 'utf8');
-  const dw = readFileSync(path.join(skillsDir, 'subagent-driven-development', 'references', 'multi-phase.md'), 'utf8');
+  const dw = readFileSync(path.join(extrasDir, 'subagent-driven-development', 'references', 'multi-phase.md'), 'utf8');
   assert.doesNotMatch(wt, /omos\//);
   assert.doesNotMatch(dw, /activation\s+prompt/);
   assert.doesNotMatch(dw, /<session-id>/);
 });
 
 test('skills carry no repo-specific leftovers from the OpenCode source', () => {
-  const read = (n) => readFileSync(path.join(skillsDir, n, 'SKILL.md'), 'utf8');
+  const read = (n) => readFileSync(skillPath(n), 'utf8');
   for (const n of names) {
     assert.doesNotMatch(read(n), /\.slim\b/, `${n}: .slim/ path`);
   }
 });
 
 test('multi-phase work and worktrees use the plugin-owned .lil-slim/ state directory', () => {
-  const dw = readFileSync(path.join(skillsDir, 'subagent-driven-development', 'references', 'multi-phase.md'), 'utf8');
+  const dw = readFileSync(path.join(extrasDir, 'subagent-driven-development', 'references', 'multi-phase.md'), 'utf8');
   const wt = readFileSync(path.join(skillsDir, 'worktrees', 'SKILL.md'), 'utf8');
   assert.match(dw, /\.lil-slim\/phases\//);
   assert.match(wt, /\.lil-slim\/worktrees\//);
@@ -74,10 +82,10 @@ test('worktrees skill speaks to Claude Code, not an OpenCode "Orchestrator" role
   assert.match(wt, /lil-slim:orchestrator/);
 });
 
-test('council skill dispatches councillor seats then the council synthesizer by prefixed name', () => {
-  const c = readFileSync(path.join(skillsDir, 'council', 'SKILL.md'), 'utf8');
-  assert.match(c, /lil-slim:councillor/);
-  assert.match(c, /lil-slim:council\b/);
+test('council skill dispatches councillor seats then the council synthesizer by bare name (user scope)', () => {
+  const c = readFileSync(path.join(extrasDir, 'council', 'SKILL.md'), 'utf8');
+  assert.match(c, /`councillor`/);
+  assert.match(c, /`council`/);
   assert.doesNotMatch(c, /slim-claude/);
   assert.match(c, /parallel/i);
   assert.match(c, /## Council Response/);

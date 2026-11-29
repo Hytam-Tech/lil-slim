@@ -10,16 +10,6 @@
             "timeout": 5
           }
         ]
-      },
-      {
-        "matcher": "startup|resume|clear|compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" skill-bootstrap",
-            "timeout": 5
-          }
-        ]
       }
     ],
     "PreToolUse": [
@@ -44,8 +34,23 @@
         ]
       },
       {
+        "matcher": "^(?!(?:Task|Agent|TaskOutput|TaskStop|TaskGet|TaskList|BashOutput|KillShell|Monitor)$).+",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" tool-loop-guard",
+            "timeout": 5
+          }
+        ]
+      },
+      {
         "matcher": "Bash",
         "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" guard-destructive",
+            "timeout": 5
+          },
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" readonly-shell-guard",
@@ -54,11 +59,11 @@
         ]
       },
       {
-        "matcher": "^(?!(?:Task|Agent|TaskOutput|TaskStop|TaskGet|TaskList|BashOutput|KillShell|Monitor)$).+",
+        "matcher": "Write|Edit|MultiEdit",
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" tool-loop-guard",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" guard-secrets",
             "timeout": 5
           }
         ]
@@ -71,6 +76,16 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" tool-loop-guard",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" check-json",
             "timeout": 5
           }
         ]

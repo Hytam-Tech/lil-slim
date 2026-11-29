@@ -1,13 +1,7 @@
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import {
-  agentName,
-  denyOutput,
-  isMain,
-  isPluginAgent,
-  runHook,
-} from './lib/hook-io.mjs';
+import { denyOutput, isMain, runHook } from './lib/hook-io.mjs';
 
 // Read-only auditors that keep Bash only to inspect the repo and run tests.
 // This is a seatbelt against accidents, not a sandbox: an unknown command or
@@ -123,10 +117,12 @@ export function classify(command, deps = {}) {
   return null;
 }
 
+// The auditors ship in extras/ and are installed to ~/.claude/agents, where
+// Claude Code reports them by bare name; `lil-slim:<name>` covers a plugin copy.
 export function decide(input, deps = {}) {
   if (input.tool_name !== 'Bash') return null;
-  if (!isPluginAgent(input, deps.agentsDir)) return null;
-  const agent = agentName(input);
+  const t = input.agent_type;
+  const agent = typeof t === 'string' ? t.replace(/^lil-slim:/, '') : null;
   if (!READONLY_SHELL_AGENTS.has(agent)) return null;
   const command = input.tool_input?.command;
   if (typeof command !== 'string') return null;

@@ -117,6 +117,9 @@ test('only the listed read-only agents are restricted', () => {
   }
   assert.equal(run('rm -rf src', { agent_type: undefined }), null);
   assert.equal(run('rm -rf src', { agent_type: 'other:arbiter' }), null);
+  // user-scope install (~/.claude/agents) reports the bare name
+  assert.ok(run('rm -rf src', { agent_type: 'hunter' }));
+  assert.equal(run('ls', { agent_type: 'hunter' }), null);
 });
 
 test('non-Bash tools and malformed input are ignored', () => {
@@ -128,7 +131,7 @@ test('non-Bash tools and malformed input are ignored', () => {
 
 test('every restricted agent really has Bash and no edit tools', () => {
   for (const n of READONLY_SHELL_AGENTS) {
-    const text = readFileSync(path.join(root, 'agents', `${n}.md`), 'utf8');
+    const text = readFileSync(path.join(root, 'extras', 'agents', `${n}.md`), 'utf8');
     const tools = text.match(/^tools:\s*(.+)$/m)?.[1] ?? '';
     assert.match(tools, /\bBash\b/, n);
     assert.doesNotMatch(tools, /\b(Edit|Write|NotebookEdit)\b/, n);
@@ -140,5 +143,6 @@ test('hooks.json runs the guard on Bash through run.sh', () => {
   const g = hooks.PreToolUse.find((x) => x.hooks.some((h) => /readonly-shell-guard/.test(h.command)));
   assert.ok(g, 'no group');
   assert.equal(g.matcher, 'Bash');
-  assert.match(g.hooks[0].command, /run\.sh" readonly-shell-guard/);
+  const h = g.hooks.find((x) => /readonly-shell-guard/.test(x.command));
+  assert.match(h.command, /run\.sh" readonly-shell-guard$/);
 });

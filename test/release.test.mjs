@@ -146,12 +146,13 @@ test('plugin.json description states the real counts of agents, skills and hooks
   const d = JSON.parse(read('.claude-plugin/plugin.json')).description;
   const agents = readdirSync(path.join(root, 'agents')).length;
   const skills = readdirSync(path.join(root, 'skills')).length;
-  const hooks = readdirSync(path.join(root, 'hooks', 'scripts')).filter(
-    (f) => f.endsWith('.mjs'),
-  ).length;
+  const cmds = Object.values(JSON.parse(read('hooks/hooks.json')).hooks)
+    .flat()
+    .flatMap((g) => g.hooks.map((h) => h.command.match(/run\.sh" ([a-z-]+)/)[1]));
+  const hooks = new Set(cmds).size;
   assert.match(d, new RegExp(`\\b${agents} agents\\b`));
   assert.match(d, new RegExp(`\\b${skills} skills\\b`));
-  assert.match(d, new RegExp(`\\b${hooks} guard hooks\\b`));
+  assert.match(d, new RegExp(`\\b${hooks} hooks\\b`));
 });
 
 test('no leftover former plugin name in shipped files', () => {

@@ -31,20 +31,32 @@ function parse(file) {
   return { fm, body: m[2] };
 }
 
-const files = readdirSync(agentsDir).filter((f) => f.endsWith('.md'));
-const agents = Object.fromEntries(
-  files.map((f) => [f.slice(0, -3), parse(path.join(agentsDir, f))]),
-);
+const extrasDir = path.join(root, 'extras', 'agents');
+const load = (dir) =>
+  Object.fromEntries(
+    readdirSync(dir)
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => [f.slice(0, -3), parse(path.join(dir, f))]),
+  );
+const coreAgents = load(agentsDir);
+const extraAgents = load(extrasDir);
+const agents = { ...coreAgents, ...extraAgents };
 
-const CORE = ['designer', 'explorer', 'fixer', 'observer', 'oracle', 'orchestrator', 'skeptic'];
+const CORE = ['designer', 'explorer', 'fixer', 'observer', 'oracle', 'orchestrator', 'validator'];
 const AUDIT = ['arbiter', 'hunter', 'janitor', 'paladin', 'proctor'];
 const DOCS = ['chronicler', 'documenter'];
-const UTIL = ['debugger', 'validator', 'fast-generic'];
+const UTIL = ['debugger', 'fast-generic', 'skeptic'];
 const COUNCIL = ['council', 'councillor'];
-const ALL = [...CORE, ...AUDIT, ...DOCS, ...UTIL, ...COUNCIL].sort();
+const EXTRAS = [...AUDIT, ...DOCS, ...UTIL, ...COUNCIL].sort();
+const ALL = [...CORE, ...EXTRAS].sort();
 
-test('the shipped agent set is exactly the expected nineteen', () => {
-  assert.deepEqual(Object.keys(agents).sort(), ALL);
+test('core agents/ holds exactly the seven plugin agents', () => {
+  assert.deepEqual(Object.keys(coreAgents).sort(), [...CORE].sort());
+});
+
+test('extras/agents/ holds exactly the twelve user-scope agents', () => {
+  assert.deepEqual(Object.keys(extraAgents).sort(), EXTRAS);
+  assert.equal(EXTRAS.length, 12);
 });
 
 test('leaf agents cannot use the Agent tool (oracle/designer may only reach observer)', () => {
@@ -77,16 +89,20 @@ test('audit and council agents cannot edit files', () => {
 
 test('orchestrator routes to every dispatchable agent with a Don\'t clause', () => {
   const b = agents.orchestrator.body;
-  const routed = ALL.filter((x) => !['orchestrator', 'councillor', 'council'].includes(x));
+  const routed = ALL.filter(
+    (x) => !['orchestrator', 'councillor', 'council', 'skeptic', 'fast-generic'].includes(x),
+  );
   for (const n of routed) {
     // designer's upstream line is a rule ("Never do UI/design work yourself"),
     // not a Delegate/Don't pair
     const clause = n === 'designer' ? /Never do UI/ : /(Don't|Delegate)/;
-    const line = b.split('\n').find((l) => l.startsWith(`\`lil-slim:${n}\``));
+    // core agents carry the plugin prefix; extras live in user scope, bare names
+    const tag = CORE.includes(n) ? `lil-slim:${n}` : n;
+    const line = b.split('\n').find((l) => l.startsWith(`\`${tag}\``));
     assert.ok(line, `${n}: no routing line`);
     assert.match(line, clause, n);
   }
-  assert.match(b, /council/i);
+  assert.match(b, /Extra specialists \(user scope, bare names, no `lil-slim:` prefix\)/);
 });
 
 test('copied agents carry no sibling-plugin names or optional third-party tools', () => {
@@ -119,13 +135,27 @@ test('read-only agents cannot write', () => {
   assert.equal(agents.observer.fm.tools, 'Read');
 });
 
-test('models: explorer haiku, oracle opus, others as designed', () => {
-  assert.equal(agents.explorer.fm.model, 'haiku');
-  assert.equal(agents.oracle.fm.model, 'opus');
-  for (const n of ['designer', 'fixer', 'observer']) {
-    assert.equal(agents[n].fm.model, 'sonnet', n);
+test('core agent model/effort frontmatter is valid (values are rewritten by the preset hook)', () => {
+  for (const [n, { fm }] of Object.entries(coreAgents)) {
+    if (fm.model !== undefined) assert.ok(['haiku', 'sonnet', 'opus'].includes(fm.model), `${n} model ${fm.model}`);
+    if (fm.effort !== undefined) assert.ok(['low', 'medium', 'high', 'xhigh', 'max'].includes(fm.effort), `${n} effort ${fm.effort}`);
   }
-  assert.equal(agents.orchestrator.fm.model, 'opus');
+});
+
+test('preset tiers: every entry is valid, balanced and mine keep their intent', () => {
+  const presets = JSON.parse(readFileSync(path.join(root, 'skills', 'preset', 'presets.json'), 'utf8'));
+  const M = ['haiku', 'sonnet', 'opus'];
+  const E = ['low', 'medium', 'high', 'xhigh', 'max'];
+  for (const [p, entries] of Object.entries(presets)) {
+    for (const [a, v] of Object.entries(entries)) {
+      if (v === null) continue;
+      assert.ok(M.includes(v.model), `${p}.${a} model`);
+      assert.ok(E.includes(v.effort), `${p}.${a} effort`);
+    }
+  }
+  assert.deepEqual(presets.balanced.explorer, { model: 'haiku', effort: 'low' });
+  assert.deepEqual(presets.balanced.oracle, { model: 'sonnet', effort: 'high' });
+  assert.deepEqual(presets.mine.orchestrator, { model: 'opus', effort: 'high' });
 });
 
 test('every preloaded skill exists', () => {
@@ -186,29 +216,29 @@ test('orchestrator carries the basics the default prompt would have', () => {
   assert.match(b, /Reference code as `?file_path:line_number/);
 });
 
-test('every agent declares its model tier explicitly', () => {
-  for (const [n, { fm }] of Object.entries(agents)) {
+test('every extras agent declares its model tier explicitly', () => {
+  for (const [n, { fm }] of Object.entries(extraAgents)) {
     assert.ok(fm.model, `${n} has no model: line (it would inherit the session model)`);
   }
 });
 
-test('model tiers: orchestrator and the escalation agents on opus, the rest on sonnet or haiku', () => {
-  assert.equal(agents.orchestrator.fm.model, 'opus');
-  for (const n of ['oracle', 'council']) assert.equal(agents[n].fm.model, 'opus', n);
-  assert.equal(agents.explorer.fm.model, 'haiku');
-  const rest = Object.keys(agents).filter((n) => !['orchestrator', 'oracle', 'council', 'explorer'].includes(n));
-  for (const n of rest) assert.equal(agents[n].fm.model, 'sonnet', n);
+test('extras model tiers: council on opus, the rest on sonnet or haiku', () => {
+  assert.equal(extraAgents.council.fm.model, 'opus');
+  for (const n of Object.keys(extraAgents).filter((x) => x !== 'council')) {
+    assert.ok(['sonnet', 'haiku'].includes(extraAgents[n].fm.model), n);
+  }
 });
 
 test('README documents the model tiers and the user-level agent default', () => {
   const r = readFileSync(path.join(root, 'README.md'), 'utf8');
   assert.match(r, /### Model tiers/);
   assert.match(r, /~\/\.claude\/settings\.json/);
-  assert.match(r, /`opus` for `orchestrator`, `oracle` and `council`/);
+  assert.match(r, /`model:` and `effort:` in `agents\/<name>\.md`/);
+  assert.match(r, /`preset` skill/);
 });
 
 test('skeptic challenges proposals and stays read-only', () => {
-  const { fm, body } = agents.skeptic;
+  const { fm, body } = extraAgents.skeptic;
   assert.equal(fm.model, 'sonnet');
   assert.equal(fm.tools, 'Read, Glob, Grep');
   assert.match(body, /steel-man/i);
@@ -218,7 +248,7 @@ test('skeptic challenges proposals and stays read-only', () => {
 });
 
 test('fast-generic runs commands and may commit, but never rewrites history', () => {
-  const { fm, body } = agents['fast-generic'];
+  const { fm, body } = extraAgents['fast-generic'];
   assert.equal(fm.model, 'sonnet');
   assert.equal(fm.tools, 'Read, Glob, Grep, Bash');
   assert.match(body, /PASS, FAIL, or BLOCKED/);
@@ -251,6 +281,6 @@ test('every agent that can commit is told not to add a Claude Code co-author', (
   assert.ok(committers.length >= 5, 'expected several agents with Bash');
   // fast-generic commits as its job, so it carries the rule itself; the others
   // inherit it from the session skill, which this suite checks separately.
-  assert.match(agents['fast-generic'].body, /Co-Authored-By/i);
-  assert.match(agents['fast-generic'].body, /do not add|never add|omit/i);
+  assert.match(extraAgents['fast-generic'].body, /Co-Authored-By/i);
+  assert.match(extraAgents['fast-generic'].body, /do not add|never add|omit/i);
 });
