@@ -11,7 +11,7 @@ Presets rewrite the `model:` line in each agent's frontmatter. Claude models onl
 | Preset | Idea |
 |---|---|
 | `cheap` | haiku for search/chores, sonnet for the rest |
-| `balanced` | default: opus only for oracle and council, audit agents inherit the session model |
+| `balanced` | default: sonnet for oracle, designer, fixer; haiku for explorer, observer |
 | `max` | opus almost everywhere |
 
 ## Run
