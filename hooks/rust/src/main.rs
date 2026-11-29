@@ -1,11 +1,12 @@
 //! lil-hook: Rust build of the lil-slim guard hooks, one subcommand per hook.
 //!   phase-reminder | search-path-guard | absolute-path-rescue
 //!   tool-loop-guard | readonly-shell-guard
-//!   guard-destructive | guard-secrets | check-json
+//!   guard-destructive | guard-secrets | check-json | council-nudge
 //! Mirrors hooks/scripts/*.mjs. Any unreadable input or internal failure exits 0
 //! with no output, so a hook bug never blocks the user's work.
 
 mod common;
+mod council;
 mod guards;
 mod loopguard;
 mod pathops;
@@ -29,10 +30,10 @@ fn main() {
     let hook = args.first().cloned().unwrap_or_default();
     // Exit 3 for a hook this binary does not know, so run.sh can fall back to the
     // Node script instead of treating a silent no-op as success.
-    const KNOWN: [&str; 9] = [
+    const KNOWN: [&str; 10] = [
         "phase-reminder", "skill-bootstrap", "search-path-guard", "absolute-path-rescue",
         "tool-loop-guard", "readonly-shell-guard", "guard-destructive", "guard-secrets",
-        "check-json",
+        "check-json", "council-nudge",
     ];
     if !KNOWN.contains(&hook.as_str()) {
         std::process::exit(3);
@@ -48,6 +49,7 @@ fn main() {
         "guard-destructive" => guards::destructive(&input),
         "guard-secrets" => guards::secrets(&input),
         "check-json" => guards::check_json(&input),
+        "council-nudge" => council::decide(&input),
         _ => None,
     };
     if let Some(v) = out {
