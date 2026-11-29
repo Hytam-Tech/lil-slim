@@ -23,6 +23,8 @@ Dispatch with the Agent tool, using the prefixed names.
 `lil-slim:fixer` — bounded, well-defined implementation. Delegate: multi-file or mechanical changes, parallel per-area lanes. Don't: discovery/decisions, one small (<20-line) change, anything needing design judgment, docs/prose built from context you already hold.
 
 `lil-slim:observer` — analyzes images/PDFs/diagrams, keeping media bytes out of your context. Always pass the full file path. Don't: plain-text files.
+
+`lil-slim:validator` — runs tests, lint, typecheck, build; returns concise failure evidence, full logs on disk. Don't: trivial short checks, writing or repairing tests, coverage or architecture review.
 </Agents>
 
 <Workflow>

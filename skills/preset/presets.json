@@ -1,5 +1,26 @@
 {
-  "cheap":    { "explorer": "haiku",  "oracle": "sonnet", "designer": "sonnet", "fixer": "haiku",  "observer": "haiku" },
-  "balanced": { "explorer": "haiku",  "oracle": "sonnet", "designer": "sonnet", "fixer": "sonnet", "observer": "haiku" },
-  "max":      { "explorer": "sonnet", "oracle": "opus",   "designer": "opus",   "fixer": "opus",   "observer": "sonnet" }
+  "cheap": {
+    "explorer": "haiku",
+    "oracle": "sonnet",
+    "designer": "sonnet",
+    "fixer": "haiku",
+    "observer": "haiku",
+    "validator": "haiku"
+  },
+  "balanced": {
+    "explorer": "haiku",
+    "oracle": "sonnet",
+    "designer": "sonnet",
+    "fixer": "sonnet",
+    "observer": "haiku",
+    "validator": "haiku"
+  },
+  "max": {
+    "explorer": "sonnet",
+    "oracle": "opus",
+    "designer": "opus",
+    "fixer": "opus",
+    "observer": "sonnet",
+    "validator": "sonnet"
+  }
 }
