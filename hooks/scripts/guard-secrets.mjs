@@ -1,6 +1,5 @@
 // Asks for confirmation (never denies) before writing credentials or touching secret files.
 import fs from 'node:fs';
-import path from 'node:path';
 
 const SECRET_PATTERNS = [
   [/AKIA[0-9A-Z]{16}/, 'AWS access key id'],
@@ -19,7 +18,8 @@ const file = ti.file_path ?? '';
 const text = [ti.content, ti.new_string, ...(ti.edits ?? []).map((e) => e.new_string)].filter(Boolean).join('\n');
 
 let reason = '';
-if (SENSITIVE_FILE.test(file)) reason = `writes to a secret-bearing file (${path.basename(file)})`;
+// Split on both separators: path.basename on POSIX keeps `C:\k\id_rsa` whole.
+if (SENSITIVE_FILE.test(file)) reason = `writes to a secret-bearing file (${file.split(/[\\/]/).pop()})`;
 else {
   const hit = SECRET_PATTERNS.find(([re]) => re.test(text));
   if (hit) reason = `content looks like a ${hit[1]}`;
