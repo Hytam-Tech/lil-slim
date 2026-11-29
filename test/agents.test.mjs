@@ -204,7 +204,8 @@ test('README documents the model tiers and the user-level agent default', () => 
   const r = readFileSync(path.join(root, 'README.md'), 'utf8');
   assert.match(r, /### Model tiers/);
   assert.match(r, /~\/\.claude\/settings\.json/);
-  assert.match(r, /`opus` for `orchestrator`, `oracle` and `council`/);
+  assert.match(r, /`model:` and `effort:` in `agents\/<name>\.md`/);
+  assert.match(r, /`preset` skill/);
 });
 
 test('skeptic challenges proposals and stays read-only', () => {

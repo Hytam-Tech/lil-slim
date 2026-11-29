@@ -1,26 +1,27 @@
 {
   "cheap": {
-    "explorer": "haiku",
-    "oracle": "sonnet",
-    "designer": "sonnet",
-    "fixer": "haiku",
-    "observer": "haiku",
-    "validator": "haiku"
+    "*": { "model": "haiku", "effort": "low" },
+    "oracle": { "model": "sonnet", "effort": "high" },
+    "designer": { "model": "sonnet", "effort": "medium" },
+    "orchestrator": { "model": "sonnet", "effort": "medium" }
   },
   "balanced": {
-    "explorer": "haiku",
-    "oracle": "sonnet",
-    "designer": "sonnet",
-    "fixer": "sonnet",
-    "observer": "haiku",
-    "validator": "haiku"
+    "*": { "model": "sonnet", "effort": "medium" },
+    "explorer": { "model": "haiku", "effort": "low" },
+    "observer": { "model": "haiku", "effort": "low" },
+    "validator": { "model": "haiku", "effort": "low" },
+    "oracle": { "model": "sonnet", "effort": "high" }
+  },
+  "mine": {
+    "*": { "model": "sonnet", "effort": "high" },
+    "orchestrator": { "model": "opus", "effort": "high" },
+    "reverser": null,
+    "reverser-light": null
   },
   "max": {
-    "explorer": "sonnet",
-    "oracle": "opus",
-    "designer": "opus",
-    "fixer": "opus",
-    "observer": "sonnet",
-    "validator": "sonnet"
+    "*": { "model": "opus", "effort": "high" },
+    "explorer": { "model": "sonnet", "effort": "medium" },
+    "observer": { "model": "sonnet", "effort": "medium" },
+    "validator": { "model": "sonnet", "effort": "low" }
   }
 }

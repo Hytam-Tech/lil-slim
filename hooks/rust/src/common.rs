@@ -67,6 +67,14 @@ pub fn deny(reason: &str) -> Value {
     }})
 }
 
+pub fn ask(reason: &str) -> Value {
+    json!({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "ask",
+        "permissionDecisionReason": reason
+    }})
+}
+
 pub fn context(event: &str, text: &str) -> Value {
     json!({"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}})
 }

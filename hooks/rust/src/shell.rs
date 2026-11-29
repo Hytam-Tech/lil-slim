@@ -3,7 +3,7 @@
 //! hooks/scripts/readonly-shell-guard.mjs; the `regex` crate has no
 //! lookaround or backreferences, so those parts are hand-written scanners.
 
-use crate::common::{agent_name, deny, is_plugin_agent, str_of};
+use crate::common::{deny, str_of};
 use regex::Regex;
 use serde_json::Value;
 use std::sync::OnceLock;
@@ -325,10 +325,13 @@ pub fn classify(command: &str, tmp: &str) -> Option<String> {
 }
 
 pub fn decide(input: &Value) -> Option<Value> {
-    if str_of(input, "tool_name") != "Bash" || !is_plugin_agent(input) {
+    if str_of(input, "tool_name") != "Bash" {
         return None;
     }
-    let agent = agent_name(input)?;
+    // The auditors ship in extras/ and are installed to ~/.claude/agents, where
+    // Claude Code reports them by bare name; `lil-slim:<name>` covers a plugin copy.
+    let raw = input.get("agent_type")?.as_str()?;
+    let agent = raw.strip_prefix("lil-slim:").unwrap_or(raw).to_string();
     if !READONLY_SHELL_AGENTS.contains(&agent.as_str()) {
         return None;
     }

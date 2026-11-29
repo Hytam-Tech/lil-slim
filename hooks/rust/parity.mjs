@@ -9,7 +9,8 @@ import path from 'node:path';
 const [plug, bin] = process.argv.slice(2);
 const node = (hook, input, env) => spawnSync(process.execPath, [path.join(plug, 'hooks', 'scripts', `${hook}.mjs`)], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...env } });
 const rust = (hook, input, env) => spawnSync(bin, [hook], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...env, CLAUDE_PLUGIN_ROOT: plug } });
-const norm = (s) => { try { return JSON.stringify(JSON.parse(s)); } catch { return s.trim(); } };
+// check-json: the parser's own message differs (V8 vs serde_json); compare the decision and file, not the wording.
+const norm = (s) => { try { return JSON.stringify(JSON.parse(s)).replace(/(is not valid JSON after your edit: ).*?(\. Fix it before continuing\.)/, '$1<parser message>$2'); } catch { return s.trim(); } };
 
 const ws = mkdtempSync(path.join(tmpdir(), 'parity-'));
 mkdirSync(path.join(ws, 'src'), { recursive: true });
@@ -54,6 +55,25 @@ add('rescue: Edit ignored', 'absolute-path-rescue', base({ hook_event_name: 'Pre
 const shellCmds = ['rm -rf src', 'git status --short', 'git commit -am x', 'sed -i s/a/b/ f', 'echo hi > out.txt', 'echo hi > /dev/null', 'node --test 2>&1 | tail -3', 'ls && rm x', 'cat a | tee out', 'node -e "require(\'fs\').writeFileSync(\'a\',\'b\')"', 'bash -c "rm -rf x"', 'find . -name x -delete', 'grep -l x . | xargs rm', 'npm install zod', 'git diff HEAD --stat', 'mktemp -d', `rm -rf ${path.join(tmpdir(), 'scratch').replaceAll('\\', '/')}`, 'echo $(rm -rf x)', 'cd "/w" && git log --oneline | head -5', 'curl -o x http://y', 'eval "rm x"', 'FOO=1 rm x', 'cat <<EOF\nhi\nEOF', 'a & b'];
 for (const c of shellCmds) for (const a of ['arbiter', 'validator']) add(`shell[${a}]: ${c.slice(0, 40)}`, 'readonly-shell-guard', base({ agent_type: A(a), hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: c } }));
 add('shell: Read tool ignored', 'readonly-shell-guard', base({ agent_type: A('arbiter'), hook_event_name: 'PreToolUse', tool_name: 'Read', tool_input: { command: 'rm x' } }));
+for (const a of ['hunter', 'proctor', 'fixer', 'other:arbiter']) add(`shell[bare ${a}]: rm`, 'readonly-shell-guard', base({ agent_type: a, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'rm -rf src' } }));
+
+const pre = (tool, tool_input) => base({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input });
+for (const c of ['git push --force origin main', 'git push -f', 'git push origin main', 'git reset --hard HEAD~1', 'git reset --soft HEAD~1', 'git clean -fd', 'git clean -n', 'git worktree remove x', 'orca worktree rm x', 'rm -rf build', 'rm -fr build', 'rm -r build', 'ls -la', ''])
+  add(`destructive: ${c || '(empty)'}`, 'guard-destructive', pre('Bash', { command: c }));
+add('destructive: no tool_input', 'guard-destructive', base({ hook_event_name: 'PreToolUse', tool_name: 'Bash' }));
+
+for (const f of ['.env', 'app/.env', 'app/.env.local', 'app/.env.example', 'app/.ENV.Sample', '.env.template.bak', 'C:\\k\\id_rsa', 'k/id_ed25519', 'cert.pem', 'Cert.KEY', 'x.p12', 'x.pfx', 'src/env.js', 'src/a.ts', 'keyboard.ts'])
+  add(`secrets file: ${f}`, 'guard-secrets', pre('Write', { file_path: f, content: 'x' }));
+const fake = { aws: 'AKIA' + 'A'.repeat(16), pk: '-----BEGIN RSA PRIVATE KEY-----', gh: 'ghp_' + 'a'.repeat(36), ant: 'sk-ant-' + 'a'.repeat(20), sk: 'sk-' + 'a'.repeat(32), slack: 'xoxb-' + '1'.repeat(10), none: 'const a = 1' };
+for (const [k, v] of Object.entries(fake)) add(`secrets content: ${k}`, 'guard-secrets', pre('Write', { file_path: 'src/a.ts', content: v }));
+add('secrets: Edit new_string', 'guard-secrets', pre('Edit', { file_path: 'src/a.ts', old_string: 'x', new_string: fake.gh }));
+add('secrets: MultiEdit edits', 'guard-secrets', pre('MultiEdit', { file_path: 'src/a.ts', edits: [{ new_string: 'ok' }, { new_string: fake.aws }] }));
+
+writeFileSync(path.join(ws, 'ok.json'), '{"a":1}');
+writeFileSync(path.join(ws, 'bad.JSON'), '{"a":1,}');
+writeFileSync(path.join(ws, 'bad.jsonc'), '{"a":1,}');
+for (const f of ['ok.json', 'bad.JSON', 'bad.jsonc', 'missing.json'])
+  add(`check-json: ${f}`, 'check-json', base({ hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: path.join(ws, f) } }));
 
 const results = [];
 for (const c of cases) {

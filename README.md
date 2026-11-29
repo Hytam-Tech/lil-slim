@@ -9,9 +9,10 @@ Plain markdown, JSON and dependency-free Node scripts: no build, no
 
 | Piece | Where |
 |---|---|
-| Agents (19): `orchestrator`; specialists `explorer`, `oracle`, `designer`, `fixer`, `observer`, `skeptic`; read-only audits `arbiter`, `hunter`, `janitor`, `paladin`, `proctor`; execution `validator`, `fast-generic`, `debugger`; docs `documenter`, `chronicler`; council seats `council`, `councillor` | `agents/*.md` |
-| Skills (14): `ai-estimates`, `council`, `deanchor`, `worktrees`; plus the plan-and-execute workflow `brainstorming`, `writing-plans`, `subagent-driven-development`, `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `requesting-code-review`, `receiving-code-review`, `finishing-a-development-branch`; the session starter `using-lil-slim` | `skills/*/SKILL.md` |
-| Hooks: `skill-bootstrap`, `phase-reminder`, `search-path-guard`, `tool-loop-guard`, `absolute-path-rescue`, `readonly-shell-guard` | `hooks/hooks.json`, `hooks/scripts/*.mjs` (launched via `run.sh`) |
+| Agents (7): `orchestrator`; specialists `explorer`, `oracle`, `designer`, `fixer`, `observer`, `validator` | `agents/*.md` |
+| Skills (6): `ai-estimates`, `deanchor`, `preset`, `simplify`, `step-back`, `worktrees` | `skills/*/SKILL.md` |
+| Hooks (8): `phase-reminder`, `search-path-guard`, `tool-loop-guard`, `absolute-path-rescue`, `readonly-shell-guard`, `guard-destructive`, `guard-secrets`, `check-json` | `hooks/hooks.json`, all launched via `run.sh` |
+| Extras, not loaded by the plugin: agents `arbiter`, `hunter`, `janitor`, `paladin`, `proctor`, `chronicler`, `documenter`, `debugger`, `council`, `councillor`, `skeptic`, `fast-generic`; the plan-and-execute workflow skills, `council`, `using-lil-slim` | `extras/agents/`, `extras/skills/` |
 | MCP: `context7`, `gh_grep` (no API key) | `.mcp.json` |
 
 Skipped (OpenCode-only): `reflect`, `codemap`, `clonedeps`, the config skill,
@@ -34,9 +35,13 @@ Try it from a local checkout without installing:
 claude --plugin-dir /path/to/lil-slim
 ```
 
+## Extras
+
+Copy what you want to user scope: `extras/agents/<name>.md` to `~/.claude/agents/`, `extras/skills/<name>/` to `~/.claude/skills/`. User-scope agents are called by bare name (`arbiter`, not `lil-slim:arbiter`). The orchestrator's `<Agents>` block lists them that way.
+
 ## Council
 
-Ask the orchestrator to "convene the council" on a decision. The `council` skill dispatches three `councillor` seats in parallel (opus, sonnet, haiku), then one `council` synthesizer, and returns a report with consensus level and dissent. It costs one call per seat plus one for synthesis (about $0.3 in our test, more with real code); use it for decisions that deserve it. `debugger` needs a debugger MCP or CLI that this plugin does not ship.
+Needs `extras/agents/council.md`, `councillor.md` and `extras/skills/council/` installed. Ask the orchestrator to "convene the council" on a decision. The `council` skill dispatches three `councillor` seats in parallel (opus, sonnet, haiku), then one `council` synthesizer, and returns a report with consensus level and dissent. It costs one call per seat plus one for synthesis (about $0.3 in our test, more with real code); use it for decisions that deserve it. `debugger` needs a debugger MCP or CLI that this plugin does not ship.
 
 ## Run the orchestrator
 
@@ -57,11 +62,7 @@ without the phase reminder.
 
 ### Model tiers
 
-Every agent declares its own tier, so none of them inherit the session model:
-`opus` for `orchestrator`, `oracle` and `council` (the escalation paths),
-`haiku` for `explorer`, and `sonnet` for the other fifteen. Claude Code maps
-those names to whatever your setup points them at. To change one, edit its
-`model:` line in `agents/<name>.md`.
+Every agent declares its own `model:` and `effort:` in `agents/<name>.md`, so none of them inherit the session model. Claude Code maps `opus`/`sonnet`/`haiku` to whatever your setup points them at. To switch all of them at once, use the `preset` skill (`skills/preset/presets.json`).
 
 ## Add an agent
 
@@ -96,8 +97,8 @@ in `hooks/scripts/`. Remove the entry to disable a hook. Scripts export a pure
 `hooks/scripts/lib/hook-io.mjs`, which exits 0 silently on any error, so a hook
 bug never blocks your work.
 
-The three guards only act for agents defined in this plugin; plain `claude`
-sessions and other plugins' agents are untouched. Loop-guard state lives in
+The path and loop guards only act for agents defined in this plugin; plain `claude`
+sessions and other plugins' agents are untouched. `readonly-shell-guard` matches `arbiter`, `hunter` and `proctor` by name, bare or `lil-slim:`-prefixed, so it also covers the user-scope copies from `extras/`. `guard-destructive`, `guard-secrets` and `check-json` apply to every session. Loop-guard state lives in
 `${CLAUDE_PLUGIN_DATA}` and is capped at 64 small files.
 
 ## Safety notes
@@ -108,18 +109,20 @@ sessions and other plugins' agents are untouched. Loop-guard state lives in
 
 ## Hooks: prebuilt Rust, Node as fallback
 
-The five guard hooks ship as one small Rust binary per platform in `hooks/bin/` (`linux-x64`, `linux-arm64`, `darwin-arm64`, `darwin-x64`, `windows-x64`; about 1-1.5 MB each). `hooks/scripts/run.sh` picks the one for your OS and CPU. **Node.js is not needed** on those platforms.
+All eight hooks ship as one small Rust binary per platform in `hooks/bin/` (`linux-x64`, `linux-arm64`, `darwin-arm64`, `darwin-x64`, `windows-x64`; about 1-1.5 MB each). `hooks/scripts/run.sh` picks the one for your OS and CPU. **Node.js is not needed** on those platforms.
 
-- **Fallback:** on any other platform, or if the binary cannot start, `run.sh` runs the equivalent Node scripts (Node 18+). If neither is available the hooks stay silent and SessionStart tells you once.
+- **Fallback:** on any other platform, if the binary cannot start, or if it exits 3 (an older binary that does not know the hook), `run.sh` runs the equivalent Node scripts (Node 18+). If neither is available the hooks stay silent and SessionStart tells you once.
 - **Never blocks:** a crashing or missing hook never produces an error exit.
-- **Same behavior:** `hooks/rust/parity.mjs` feeds 80 events to both implementations and requires identical output. CI runs it against the committed binaries natively on all five platforms.
+- **Same behavior:** `hooks/rust/parity.mjs` feeds 140 events to both implementations and requires identical output. CI runs it against the committed binaries natively on all five platforms.
 - **Integrity:** `hooks/bin/SHA256SUMS` lists every binary, and `hooks/bin/BUILD.json` records a hash of the exact Rust sources they were built from. A test fails if `hooks/rust` changes without the binaries being rebuilt.
 - **Built in CI, not on a laptop:** the `binaries` workflow builds all five from the locked sources (static where the platform allows; macOS binaries link only the system libSystem). Rebuild with the workflow, download the artifacts, then `node hooks/rust/update-binaries.mjs <artifacts-dir>` and review the change as a normal pull request.
 - **Trust:** the binaries are opaque. To audit one, build `hooks/rust` yourself (`cargo build --release --locked`) and compare its behavior with `parity.mjs`; byte-identical rebuilds are not guaranteed across toolchains. Remove `hooks/bin` to force the Node scripts.
 
 Measured on one Windows machine (30 runs each): about 59 ms per hook call through `run.sh` with the binary versus about 148 ms with Node. Claude Code's own per-hook timing in a real session includes its process launch, so expect a smaller absolute gain.
 
-## Skills load automatically
+## Skills load automatically (extras, inactive)
+
+Since 0.7.0 this is not wired: `using-lil-slim` lives in `extras/skills/` and `skill-bootstrap` is not in `hooks/hooks.json`. To restore it, move the skill back to `skills/` and add a `SessionStart` entry for `run.sh skill-bootstrap`. The text below describes how it behaved when active.
 
 At session start a hook injects the `lil-slim:using-lil-slim` skill, the same way the original superpowers plugin does: it tells the model to check for a matching skill before any response, and it maps each skill to the lil-slim agent that does the work (brainstorming to `oracle` and `designer`, plan execution to `fixer`, `arbiter` and `validator`, debugging to `explorer` and `debugger`, and so on). It applies to the orchestrator and to a plain session; subagents are left alone. The text comes from `skills/using-lil-slim/SKILL.md`, so editing that file changes it.
 

@@ -23,8 +23,8 @@
     },
     "windows-x64": {
       "file": "windows-x64/lil-hook.exe",
-      "bytes": 1251328,
-      "sha256": "5e429b4f071daf9fb36116b9e8f6a32d30065a3647d1ecf109d201e506873da7"
+      "bytes": 1285120,
+      "sha256": "82dbd6dfbfa35b7887428b430778a4cac36ea87ff18a15bd44f27cb1aef3a6cb"
     }
   }
 }
