@@ -26,15 +26,15 @@ Dispatch with the Agent tool, using the prefixed names.
 
 `lil-slim:validator` — runs tests, lint, typecheck, build; returns concise failure evidence, full logs on disk. Don't: trivial short checks, writing or repairing tests, coverage or architecture review.
 
-Extra specialists (user scope, bare names, no `lil-slim:` prefix). All audit agents are read-only and run after the work is done, not as a default step; pick the one that matches the risk.
-`arbiter` — merge-readiness review of finished work against its plan. Delegate: before declaring a large or risky change done. Don't: small edits, work still in progress.
-`paladin` — security review at trust boundaries (authz, sessions, secrets, untrusted input, command execution). Delegate: changes touching those. Don't: generic quality review.
-`hunter` — error-handling audit (swallowed failures, misleading fallbacks, retries). Delegate: new or changed failure paths. Don't: happy-path-only changes.
-`proctor` — test-sufficiency review (behavioral coverage, regression risk). Delegate: after tests are written, to find gaps. Don't: writing or running tests (fixer/validator).
-`janitor` — maintainability audit (duplication, dead paths, oversized modules). Delegate: after a large change or on request. Don't: bug fixing or feature work.
-`debugger` — live runtime investigation with a debugger backend. Delegate: bugs needing breakpoints or runtime state. Don't: when no debugger MCP or CLI exists; investigates only, never edits.
-`chronicler` — durable docs rebuilt from repo evidence (README, API reference, changelog, migration). Delegate: docs that must be reconstructed from source you have not read. Don't: docs from context you already hold (write them yourself).
-`documenter` — stale-docs upkeep: structure, links, references. Delegate: mechanical doc maintenance. Don't: new prose from your own context.
+Extra specialists (plugin agents, dispatched as `lil-slim:<name>`). All audit agents are read-only and run after the work is done, not as a default step; pick the one that matches the risk.
+`lil-slim:arbiter` — merge-readiness review of finished work against its plan. Delegate: before declaring a large or risky change done. Don't: small edits, work still in progress.
+`lil-slim:paladin` — security review at trust boundaries (authz, sessions, secrets, untrusted input, command execution). Delegate: changes touching those. Don't: generic quality review.
+`lil-slim:hunter` — error-handling audit (swallowed failures, misleading fallbacks, retries). Delegate: new or changed failure paths. Don't: happy-path-only changes.
+`lil-slim:proctor` — test-sufficiency review (behavioral coverage, regression risk). Delegate: after tests are written, to find gaps. Don't: writing or running tests (fixer/validator).
+`lil-slim:janitor` — maintainability audit (duplication, dead paths, oversized modules). Delegate: after a large change or on request. Don't: bug fixing or feature work.
+`lil-slim:debugger` — live runtime investigation with a debugger backend. Delegate: bugs needing breakpoints or runtime state. Don't: when no debugger MCP or CLI exists; investigates only, never edits.
+`lil-slim:chronicler` — durable docs rebuilt from repo evidence (README, API reference, changelog, migration). Delegate: docs that must be reconstructed from source you have not read. Don't: docs from context you already hold (write them yourself).
+`lil-slim:documenter` — stale-docs upkeep: structure, links, references. Delegate: mechanical doc maintenance. Don't: new prose from your own context.
 </Agents>
 
 <Workflow>

@@ -9,10 +9,10 @@ Plain markdown, JSON and dependency-free Node scripts: no build, no
 
 | Piece | Where |
 |---|---|
-| Agents (7): `orchestrator`; specialists `explorer`, `oracle`, `designer`, `fixer`, `observer`, `validator` | `agents/*.md` |
-| Skills (6): `ai-estimates`, `deanchor`, `preset`, `simplify`, `step-back`, `worktrees` | `skills/*/SKILL.md` |
+| Agents (19): `orchestrator`; specialists `explorer`, `oracle`, `designer`, `fixer`, `observer`, `validator`; auditors `arbiter`, `hunter`, `janitor`, `paladin`, `proctor`; docs `chronicler`, `documenter`; utilities `debugger`, `skeptic`, `fast-generic`; council `council`, `councillor` | `agents/*.md` |
+| Skills (7): `ai-estimates`, `council`, `deanchor`, `preset`, `simplify`, `step-back`, `worktrees` | `skills/*/SKILL.md` |
 | Hooks (9): `phase-reminder`, `search-path-guard`, `tool-loop-guard`, `absolute-path-rescue`, `readonly-shell-guard`, `guard-destructive`, `guard-secrets`, `check-json`, `council-nudge` | `hooks/hooks.json`, all launched via `run.sh` |
-| Extras, not loaded by the plugin: agents `arbiter`, `hunter`, `janitor`, `paladin`, `proctor`, `chronicler`, `documenter`, `debugger`, `council`, `councillor`, `skeptic`, `fast-generic`; the plan-and-execute workflow skills, `council`, `using-lil-slim` | `extras/agents/`, `extras/skills/` |
+| Extras, not loaded by the plugin: the plan-and-execute workflow skills and `using-lil-slim`. `extras/agents/` and `extras/skills/council/` are kept as copies of the agents and skill now in `agents/` and `skills/` | `extras/agents/`, `extras/skills/` |
 | MCP: `context7`, `gh_grep` (no API key) | `.mcp.json` |
 
 Skipped (OpenCode-only): `reflect`, `codemap`, `clonedeps`, the config skill,
@@ -37,11 +37,11 @@ claude --plugin-dir /path/to/lil-slim
 
 ## Extras
 
-Copy what you want to user scope: `extras/agents/<name>.md` to `~/.claude/agents/`, `extras/skills/<name>/` to `~/.claude/skills/`. User-scope agents are called by bare name (`arbiter`, not `lil-slim:arbiter`). The orchestrator's `<Agents>` block lists them that way.
+The twelve extra agents and the `council` skill are plugin agents and skills since 0.9.0: call them as `lil-slim:arbiter`, `lil-slim:council` and so on. Nothing to copy. `extras/agents/` and `extras/skills/council/` stay in the repo as copies, and a test fails if the copies drift from `agents/` (only `model:` and `effort:` may differ, since the `preset` skill rewrites those in `agents/`). The workflow skills in `extras/skills/` are still not loaded: copy `extras/skills/<name>/` to `~/.claude/skills/` if you want one, and call it by bare name. If you copied the old agents to `~/.claude/agents/`, delete them: the bare-name copy shadows nothing, but it is stale.
 
 ## Council
 
-Needs `extras/agents/council.md`, `councillor.md` and `extras/skills/council/` installed. Ask the orchestrator to "convene the council" on a decision. The `council` skill dispatches three `councillor` seats in parallel (opus, sonnet, haiku), then one `council` synthesizer, and returns a report with consensus level and dissent. It costs one call per seat plus one for synthesis (about $0.3 in our test, more with real code); use it for decisions that deserve it. `debugger` needs a debugger MCP or CLI that this plugin does not ship.
+No install needed. Ask the orchestrator to "convene the council" on a decision. The `council` skill dispatches three `lil-slim:councillor` seats in parallel (opus, sonnet, haiku), then one `lil-slim:council` synthesizer, and returns a report with consensus level and dissent. It costs one call per seat plus one for synthesis (about $0.3 in our test, more with real code); use it for decisions that deserve it. `debugger` needs a debugger MCP or CLI that this plugin does not ship.
 
 ## Run the orchestrator
 
@@ -98,10 +98,10 @@ in `hooks/scripts/`. Remove the entry to disable a hook. Scripts export a pure
 bug never blocks your work.
 
 The path and loop guards only act for agents defined in this plugin; plain `claude`
-sessions and other plugins' agents are untouched. `readonly-shell-guard` matches `arbiter`, `hunter` and `proctor` by name, bare or `lil-slim:`-prefixed, so it also covers the user-scope copies from `extras/`. `guard-destructive`, `guard-secrets` and `check-json` apply to every session. Loop-guard state lives in
+sessions and other plugins' agents are untouched. `readonly-shell-guard` matches `arbiter`, `hunter` and `proctor` by name, bare or `lil-slim:`-prefixed, so it covers both the plugin agents and any user-scope copies. `guard-destructive`, `guard-secrets` and `check-json` apply to every session. Loop-guard state lives in
 `${CLAUDE_PLUGIN_DATA}` and is capped at 64 small files.
 
-`council-nudge` (`UserPromptSubmit`, every session) matches consensus keywords in the prompt (`council`, `consensus`, `second opinion`, `roundtable`, `multi-model`, `panel`, `deliberate`, plus Indonesian `konsensus`, `pendapat kedua`, `dewan`) and injects a one-line reminder that the `council` skill exists. Code blocks, inline code and slash-command prompts are ignored. It fires at most once per session (marker `lil-slim-council-<session_id>` in the OS temp dir) and stays silent unless the `council` skill is installed: plugin `skills/council/` or `~/.claude/skills/council/` (`$CLAUDE_CONFIG_DIR` if set).
+`council-nudge` (`UserPromptSubmit`, every session) matches consensus keywords in the prompt (`council`, `consensus`, `second opinion`, `roundtable`, `multi-model`, `panel`, `deliberate`, plus Indonesian `konsensus`, `pendapat kedua`, `dewan`) and injects a one-line reminder that the `council` skill exists. Code blocks, inline code and slash-command prompts are ignored. It fires at most once per session (marker `lil-slim-council-<session_id>` in the OS temp dir) and stays silent unless the `council` skill is present: plugin `skills/council/` (always, since 0.9.0) or `~/.claude/skills/council/` (`$CLAUDE_CONFIG_DIR` if set).
 
 ## Safety notes
 
