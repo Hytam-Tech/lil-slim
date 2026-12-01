@@ -56,7 +56,7 @@ test('core agents/ holds all nineteen plugin agents (7 core + 12 promoted extras
 });
 
 test('extras/agents/ copies match agents/ except the preset-managed model: and effort: lines', () => {
-  const strip = (s) => s.split(String.fromCharCode(10)).filter((l) => !/^(model|effort):/.test(l)).join(' ');
+  const strip = (s) => s.split('\n').filter((l) => !/^(model|effort):/.test(l)).join('\n');
   for (const n of EXTRAS) {
     const a = readFileSync(path.join(extrasDir, `${n}.md`), 'utf8');
     const b = readFileSync(path.join(agentsDir, `${n}.md`), 'utf8');
