@@ -2,13 +2,18 @@
 // usage: node hooks/rust/parity.mjs <plugin-root> <path-to-lil-hook-binary>
 // Exits 1 on any mismatch.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync, existsSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const [plug, bin] = process.argv.slice(2);
-const node = (hook, input, env) => spawnSync(process.execPath, [path.join(plug, 'hooks', 'scripts', `${hook}.mjs`)], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...env } });
-const rust = (hook, input, env) => spawnSync(bin, [hook], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...env, CLAUDE_PLUGIN_ROOT: plug } });
+// PARITY_BARE=1 runs against a plugin root without skills/, for "council skill not installed" cases
+// (the real plugin root ships skills/council).
+const bare = mkdtempSync(path.join(tmpdir(), 'bare-root-'));
+cpSync(path.join(plug, 'hooks', 'scripts'), path.join(bare, 'hooks', 'scripts'), { recursive: true });
+const rootFor = (env) => (env?.PARITY_BARE ? bare : plug);
+const node = (hook, input, env) => spawnSync(process.execPath, [path.join(rootFor(env), 'hooks', 'scripts', `${hook}.mjs`)], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...env } });
+const rust = (hook, input, env) => spawnSync(bin, [hook], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...env, CLAUDE_PLUGIN_ROOT: rootFor(env) } });
 // check-json: the parser's own message differs (V8 vs serde_json); compare the decision and file, not the wording.
 const norm = (s) => { try { return JSON.stringify(JSON.parse(s)).replace(/(is not valid JSON after your edit: ).*?(\. Fix it before continuing\.)/, '$1<parser message>$2'); } catch { return s.trim(); } };
 
@@ -86,7 +91,7 @@ writeFileSync(path.join(cfgOn, 'skills', 'council', 'SKILL.md'), 'x');
 const cfgOff = mkdtempSync(path.join(tmpdir(), 'cfg-off-'));
 const ups = (prompt, over = {}) => ({ hook_event_name: 'UserPromptSubmit', prompt, session_id: sid(), ...over });
 const ON = { CLAUDE_CONFIG_DIR: cfgOn };
-const OFF = { CLAUDE_CONFIG_DIR: cfgOff };
+const OFF = { CLAUDE_CONFIG_DIR: cfgOff, PARITY_BARE: '1' };
 const nudge = (name, input, env = ON) => add(`council: ${name}`, 'council-nudge', input, env, true);
 nudge('trigger hit', ups('get a second opinion on this design'));
 nudge('trigger, mixed case', ups('Convene the COUNCIL please'));

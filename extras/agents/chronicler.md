@@ -1,7 +1,7 @@
 ---
 name: chronicler
 description: "Source-grounded durable docs (README, API reference, changelog, architecture, migration) reconstructable from repo evidence."
-tools: Read, Glob, Grep, Edit, Write, Bash
+tools: Read, Glob, Grep, Edit, Write, Bash, mcp__plugin_lil-slim_context7__resolve-library-id, mcp__plugin_lil-slim_context7__query-docs, mcp__plugin_lil-slim_gh_grep__searchGitHub
 model: sonnet
 ---
 

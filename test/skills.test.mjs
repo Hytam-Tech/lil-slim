@@ -21,8 +21,8 @@ const names = [...coreNames, ...extraNames];
 const skillPath = (n) =>
   path.join(coreNames.includes(n) ? skillsDir : extrasDir, n, 'SKILL.md');
 
-test('exactly six core skills ship in skills/', () => {
-  assert.deepEqual(coreNames, ['ai-estimates', 'deanchor', 'preset', 'simplify', 'step-back', 'worktrees']);
+test('exactly seven core skills ship in skills/ (council promoted from extras)', () => {
+  assert.deepEqual(coreNames, ['ai-estimates', 'council', 'deanchor', 'preset', 'simplify', 'step-back', 'worktrees']);
 });
 
 test('exactly eleven extra skills ship in extras/skills/', () => {
@@ -82,10 +82,10 @@ test('worktrees skill speaks to Claude Code, not an OpenCode "Orchestrator" role
   assert.match(wt, /lil-slim:orchestrator/);
 });
 
-test('council skill dispatches councillor seats then the council synthesizer by bare name (user scope)', () => {
-  const c = readFileSync(path.join(extrasDir, 'council', 'SKILL.md'), 'utf8');
-  assert.match(c, /`councillor`/);
-  assert.match(c, /`council`/);
+test('council skill dispatches councillor seats then the council synthesizer by plugin-prefixed name', () => {
+  const c = readFileSync(path.join(skillsDir, 'council', 'SKILL.md'), 'utf8');
+  assert.match(c, /`lil-slim:councillor`/);
+  assert.match(c, /`lil-slim:council`/);
   assert.doesNotMatch(c, /slim-claude/);
   assert.match(c, /parallel/i);
   assert.match(c, /## Council Response/);

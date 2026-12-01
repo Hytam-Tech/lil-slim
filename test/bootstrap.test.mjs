@@ -55,7 +55,8 @@ test('every lil-slim:<name> in it resolves, and nothing mentions the original pl
   const agents = new Set(readdirSync(path.join(root, 'agents')).map((f) => f.replace(/\.md$/, '')));
   for (const m of t.matchAll(/lil-slim:([a-z][a-z0-9-]*)/g)) assert.ok(skills.has(m[1]) || agents.has(m[1]), m[1]);
   // extras are user scope: never referenced with the plugin prefix
-  for (const e of readdirSync(path.join(root, 'extras', 'skills'))) assert.doesNotMatch(t, new RegExp(`lil-slim:${e}\b`), e);
+  // council is promoted to core, so it is exempt
+  for (const e of readdirSync(path.join(root, 'extras', 'skills')).filter((d) => !skills.has(d))) assert.doesNotMatch(t, new RegExp(`lil-slim:${e}\b`), e);
 });
 
 test('it stays small, because it is injected at the start of every session', () => {

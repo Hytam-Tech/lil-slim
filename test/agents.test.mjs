@@ -50,11 +50,21 @@ const COUNCIL = ['council', 'councillor'];
 const EXTRAS = [...AUDIT, ...DOCS, ...UTIL, ...COUNCIL].sort();
 const ALL = [...CORE, ...EXTRAS].sort();
 
-test('core agents/ holds exactly the seven plugin agents', () => {
-  assert.deepEqual(Object.keys(coreAgents).sort(), [...CORE].sort());
+test('core agents/ holds all nineteen plugin agents (7 core + 12 promoted extras)', () => {
+  assert.deepEqual(Object.keys(coreAgents).sort(), ALL);
+  assert.equal(ALL.length, 19);
 });
 
-test('extras/agents/ holds exactly the twelve user-scope agents', () => {
+test('extras/agents/ copies match agents/ except the preset-managed model: and effort: lines', () => {
+  const strip = (s) => s.split(String.fromCharCode(10)).filter((l) => !/^(model|effort):/.test(l)).join(' ');
+  for (const n of EXTRAS) {
+    const a = readFileSync(path.join(extrasDir, `${n}.md`), 'utf8');
+    const b = readFileSync(path.join(agentsDir, `${n}.md`), 'utf8');
+    assert.equal(strip(b), strip(a), `${n}: agents/ drifted from extras/agents/`);
+  }
+});
+
+test('extras/agents/ still holds the twelve promoted agents', () => {
   assert.deepEqual(Object.keys(extraAgents).sort(), EXTRAS);
   assert.equal(EXTRAS.length, 12);
 });
@@ -96,13 +106,12 @@ test('orchestrator routes to every dispatchable agent with a Don\'t clause', () 
     // designer's upstream line is a rule ("Never do UI/design work yourself"),
     // not a Delegate/Don't pair
     const clause = n === 'designer' ? /Never do UI/ : /(Don't|Delegate)/;
-    // core agents carry the plugin prefix; extras live in user scope, bare names
-    const tag = CORE.includes(n) ? `lil-slim:${n}` : n;
+    const tag = `lil-slim:${n}`;
     const line = b.split('\n').find((l) => l.startsWith(`\`${tag}\``));
     assert.ok(line, `${n}: no routing line`);
     assert.match(line, clause, n);
   }
-  assert.match(b, /Extra specialists \(user scope, bare names, no `lil-slim:` prefix\)/);
+  assert.match(b, /Extra specialists \(plugin agents, dispatched as `lil-slim:<name>`\)/);
 });
 
 test('copied agents carry no sibling-plugin names or optional third-party tools', () => {
