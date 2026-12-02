@@ -74,7 +74,7 @@ name: reviewer
 description: When Claude should pick this agent, in one or two sentences.
 model: sonnet
 disallowedTools: Edit, Write, NotebookEdit
-skills: [lil-slim:systematic-debugging]
+skills: [lil-slim:step-back]
 ---
 
 Prompt body. Do not dispatch other agents.
