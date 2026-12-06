@@ -1,6 +1,6 @@
 ---
 name: skeptic
-description: "Stress-tests a proposal before implementation, challenging hidden assumptions, failure conditions, and effort realism for an evidence-backed go/no-go verdict."
+description: "Stress-tests a proposal before implementation, challenging hidden assumptions, failure conditions, and effort realism for an evidence-backed go/no-go verdict. Not for reviewing finished work."
 tools: Read, Glob, Grep
 model: sonnet
 ---

@@ -1,6 +1,6 @@
 ---
 name: fast-generic
-description: "Runs routine shell work, normal Git commits and pushes, and bounded validation; returns concise execution evidence."
+description: "Runs routine shell work, normal Git commits and pushes, and bounded validation; returns concise execution evidence. Not for running a test, lint, or build suite and triaging its failures."
 tools: Read, Glob, Grep, Bash
 model: sonnet
 ---
