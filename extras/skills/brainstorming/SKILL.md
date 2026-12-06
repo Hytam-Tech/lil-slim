@@ -234,9 +234,18 @@ from without going back to your human partner. Cover:
 - intent and the why
 - goals, non-goals, anti-goals
 - constraints
+- fixed values verbatim, each with its reason (strings, limits, formats,
+  versions, commands); the plan copies these into Global Constraints
+- acceptance: each requirement as a checkable behavior, plus the edge
+  cases (inputs, failures) and what should happen for each
+- definition of done: what the final reviewer checks the diff against
 - approaches (above)
 - the parts of the how they decided, as they decided them
 - what's left to the builder
+
+Use one term per concept throughout. No line that decides nothing
+("TBD", "handle errors", "add validation"). Mark open questions
+`[OPEN: question]`; none may remain when the doc is handed over.
 
 For a small change, the short design covers the same points in a line
 or two each and goes straight to your human partner, without the

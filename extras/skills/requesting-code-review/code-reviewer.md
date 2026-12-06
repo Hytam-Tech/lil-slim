@@ -92,6 +92,14 @@ Subagent (`arbiter`):
     - Documentation complete?
     - No obvious bugs?
 
+    ## What to report
+
+    Report only findings that affect correctness or a requirement or edge case
+    the spec states, each with `file:line` and the input or state that triggers
+    it. Skip style, naming, and hypothetical risk. Before you report a finding,
+    re-read the code it cites and drop it if you cannot support it with a direct
+    quote. Zero findings is a valid result. Keep the report under 400 words.
+
     ## Calibration
 
     Categorize issues by actual severity. Not everything is Critical.
