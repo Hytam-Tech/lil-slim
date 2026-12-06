@@ -88,11 +88,11 @@ No build step and no `node_modules`.
 From the marketplace:
 
 ```bash
-claude plugin marketplace add Hytam-Tech/lil-slim
+claude plugin marketplace add v0rein/lil-slim
 claude plugin install lil-slim@lil-slim-marketplace
 ```
 
-Inside a running session the same thing is `/plugin marketplace add Hytam-Tech/lil-slim`, then `/plugin install lil-slim@lil-slim-marketplace`. Restart Claude Code afterwards.
+Inside a running session the same thing is `/plugin marketplace add v0rein/lil-slim`, then `/plugin install lil-slim@lil-slim-marketplace`. Restart Claude Code afterwards.
 
 Start a session with the orchestrator:
 
@@ -103,7 +103,7 @@ claude --agent lil-slim:orchestrator
 Try it from a local checkout without installing:
 
 ```bash
-git clone https://github.com/Hytam-Tech/lil-slim
+git clone https://github.com/v0rein/lil-slim
 claude --plugin-dir ./lil-slim --agent lil-slim:orchestrator
 ```
 
@@ -114,7 +114,7 @@ Update later with `claude plugin marketplace update lil-slim-marketplace`, then 
 Paste the prompt below into Claude Code (plain `claude`, any directory). It installs the plugin, asks you the three choices that matter, applies them, and verifies the result. It asks before every change to your settings.
 
 ```text
-Install and configure the lil-slim plugin for Claude Code (https://github.com/Hytam-Tech/lil-slim).
+Install and configure the lil-slim plugin for Claude Code (https://github.com/v0rein/lil-slim).
 
 1. Check prerequisites. Run `claude --version` and confirm it is 2.1.275 or newer;
    if it is older, stop and tell me to update. Note my OS and CPU. If it is not
@@ -122,7 +122,7 @@ Install and configure the lil-slim plugin for Claude Code (https://github.com/Hy
    warn me if Node.js 18+ is missing (the guard hooks need it there).
 
 2. Install:
-     claude plugin marketplace add Hytam-Tech/lil-slim
+     claude plugin marketplace add v0rein/lil-slim
      claude plugin install lil-slim@lil-slim-marketplace
    If the marketplace is already added, run
      claude plugin marketplace update lil-slim-marketplace
@@ -435,7 +435,7 @@ This plugin collects nothing and makes no network calls of its own.
 
 ## Contributing
 
-Issues and pull requests are welcome at [Hytam-Tech/lil-slim](https://github.com/Hytam-Tech/lil-slim).
+Issues and pull requests are welcome at [v0rein/lil-slim](https://github.com/v0rein/lil-slim).
 
 1. Fork and clone the repo, then create a branch.
 2. Make the change. To add an agent, skill or hook, see [Extend it](#extend-it).
