@@ -2,7 +2,7 @@
 // usage: node hooks/rust/parity.mjs <plugin-root> <path-to-lil-hook-binary>
 // Exits 1 on any mismatch.
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, writeFileSync, existsSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, utimesSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -14,6 +14,7 @@ cpSync(path.join(plug, 'hooks', 'scripts'), path.join(bare, 'hooks', 'scripts'),
 const rootFor = (env) => (env?.PARITY_BARE ? bare : plug);
 const node = (hook, input, env) => spawnSync(process.execPath, [path.join(rootFor(env), 'hooks', 'scripts', `${hook}.mjs`)], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...env } });
 const rust = (hook, input, env) => spawnSync(bin, [hook], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...env, CLAUDE_PLUGIN_ROOT: rootFor(env) } });
+// compact-plan prints plain text; norm() falls back to trimmed text when it is not JSON.
 // check-json: the parser's own message differs (V8 vs serde_json); compare the decision and file, not the wording.
 const norm = (s) => { try { return JSON.stringify(JSON.parse(s)).replace(/(is not valid JSON after your edit: ).*?(\. Fix it before continuing\.)/, '$1<parser message>$2'); } catch { return s.trim(); } };
 
@@ -30,17 +31,12 @@ const guessRoot = path.join(path.dirname(wsParent), 'zz-gone', path.basename(ws)
 const cases = [];
 const add = (name, hook, input, env = {}, own = false) => cases.push({ name, hook, input, env, own });
 
-add('phase: orchestrator', 'phase-reminder', { hook_event_name: 'SessionStart', agent_type: A('orchestrator') });
-add('phase: explorer', 'phase-reminder', { hook_event_name: 'SessionStart', agent_type: A('explorer') });
-add('phase: foreign prefix', 'phase-reminder', { hook_event_name: 'SessionStart', agent_type: 'other:orchestrator' });
-add('phase: bare', 'phase-reminder', { hook_event_name: 'SessionStart', agent_type: 'orchestrator' });
 // skill-bootstrap reads the skill file from the plugin root (Node: next to its own script; Rust: CLAUDE_PLUGIN_ROOT)
 for (const [n, over] of [['orchestrator', { agent_type: A('orchestrator') }], ['plain session', { agent_type: undefined }], ['explorer', { agent_type: A('explorer') }], ['foreign prefix', { agent_type: 'other:orchestrator' }], ['bare orchestrator', { agent_type: 'orchestrator' }]]) {
   add(`bootstrap: ${n}`, 'skill-bootstrap', { hook_event_name: 'SessionStart', ...over });
 }
 add('bootstrap: wrong event', 'skill-bootstrap', { hook_event_name: 'PreToolUse', agent_type: A('orchestrator') });
 for (const v of ['off', 'OFF', '0', 'false', 'no', 'on', '']) add(`bootstrap: LIL_SLIM_SKILLS=${v || '(empty)'}`, 'skill-bootstrap', { hook_event_name: 'SessionStart' }, { LIL_SLIM_SKILLS: v });
-add('phase: wrong event', 'phase-reminder', { hook_event_name: 'PreToolUse', agent_type: A('orchestrator') });
 
 for (const [n, tool, p] of [['missing', 'Grep', 'nope-dir'], ['existing', 'Grep', 'src'], ['file-as-dir', 'Glob', 'f.txt/sub'], ['undefined-glob', 'Glob', 'undefined'], ['empty', 'Grep', ''], ['absolute-missing', 'Grep', path.join(ws, 'gone')]]) {
   add(`guard: ${n}`, 'search-path-guard', base({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input: { pattern: 'x', path: p } }));
@@ -108,6 +104,60 @@ nudge('session_id sanitized', ups('second opinion', { session_id: `../${sid()}!`
 nudge('wrong event', ups('second opinion', { hook_event_name: 'SessionStart' }));
 nudge('no prompt', ups(undefined));
 nudge('skill missing', ups('second opinion'), OFF);
+
+// report-gate: SubagentStop status/verdict gate
+const stop = (agent, msg, over = {}) => ({ hook_event_name: 'SubagentStop', agent_type: agent, last_assistant_message: msg, ...over });
+for (const s of ['DONE', 'DONE_WITH_CONCERNS', 'BLOCKED', 'NEEDS_CONTEXT']) add(`gate: fixer ${s}`, 'report-gate', stop(A('fixer'), `<summary>x</summary>\n<status>${s}</status>`));
+add('gate: fixer spaced status', 'report-gate', stop(A('fixer'), '<status> \n DONE </status>'));
+for (const m of ['all done', '<status>MAYBE</status>', '', 'status: DONE']) add(`gate: fixer blocked "${m}"`, 'report-gate', stop(A('fixer'), m));
+for (const m of ['Verdict: PASS', 'FAIL: x', 'BLOCKED: env', 'looks fine', 'PASSING and FAILURE', 'bypass', 'PASS_X', 'caféPASS'])
+  add(`gate: validator "${m}"`, 'report-gate', stop(A('validator'), m));
+add('gate: stop_hook_active', 'report-gate', stop(A('fixer'), 'nope', { stop_hook_active: true }));
+add('gate: stop_hook_active false', 'report-gate', stop(A('fixer'), 'nope', { stop_hook_active: false }));
+add('gate: foreign agent', 'report-gate', stop('otherplug:fixer', 'nope'));
+add('gate: bare agent', 'report-gate', stop('fixer', 'nope'));
+add('gate: other plugin agent', 'report-gate', stop(A('explorer'), 'nope'));
+add('gate: no agent_type', 'report-gate', stop(undefined, 'nope'));
+add('gate: missing message', 'report-gate', stop(A('fixer'), undefined));
+add('gate: non-string message', 'report-gate', stop(A('fixer'), 42));
+add('gate: null message', 'report-gate', stop(A('validator'), null));
+add('gate: wrong event', 'report-gate', stop(A('fixer'), 'nope', { hook_event_name: 'Stop' }));
+
+// compact-plan: fixture tree with mtimes set explicitly so ordering is deterministic
+const cp = mkdtempSync(path.join(tmpdir(), 'parity-plan-'));
+const putPlan = (rel, text, day) => {
+  const f = path.join(cp, rel);
+  mkdirSync(path.dirname(f), { recursive: true });
+  writeFileSync(f, text);
+  const t = new Date(2020, 0, day);
+  utimesSync(f, t, t);
+};
+putPlan('docs/plans/open.md', '# P\n- [x] a\n- [ ] b\n', 1);
+putPlan('docs/plans/done.md', '---\nstatus: done\n---\n- [ ] leftover\n', 2);
+putPlan('docs/plans/crlf-done.md', '---\r\nStatus:  DONE \r\n---\r\n- [ ] x\r\n', 3);
+putPlan('docs/plans/ticked.md', '- [x] a\n', 4);
+putPlan('docs/plans/notes.txt', '- [ ] a\n', 5);
+putPlan('docs/plans/star.md', 'x\n  * [ ] a\n', 6);
+putPlan('docs/lil-slim/plans/two.md', '- [ ] z\n', 7);
+putPlan('.slim-claude/deepwork/run1/progress.md', 'phase 1\n', 8);
+putPlan('.slim-claude/deepwork/run2/progress.md', '', 9);
+const cpMany = mkdtempSync(path.join(tmpdir(), 'parity-plan-many-'));
+for (let i = 0; i < 12; i++) {
+  const f = path.join(cpMany, 'docs', 'plans', `p${i}.md`);
+  mkdirSync(path.dirname(f), { recursive: true });
+  writeFileSync(f, '- [ ] t\n');
+  utimesSync(f, new Date(2020, 0, 1 + i), new Date(2020, 0, 1 + i));
+}
+const pre2 = (cwd, over = {}) => ({ hook_event_name: 'PreCompact', cwd, ...over });
+add('compact: mixed fixture', 'compact-plan', pre2(cp));
+add('compact: cap 10', 'compact-plan', pre2(cpMany));
+add('compact: cwd with trailing slash', 'compact-plan', pre2(cp + '/'));
+add('compact: cwd with dot segments', 'compact-plan', pre2(path.join(cp, 'docs', '..')));
+add('compact: empty cwd dir', 'compact-plan', pre2(ws));
+add('compact: missing dir', 'compact-plan', pre2(path.join(cp, 'nope')));
+add('compact: no cwd', 'compact-plan', pre2(undefined));
+add('compact: empty cwd', 'compact-plan', pre2(''));
+add('compact: wrong event', 'compact-plan', pre2(cp, { hook_event_name: 'SessionStart' }));
 
 const results = [];
 for (const c of cases) {

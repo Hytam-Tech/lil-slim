@@ -78,22 +78,22 @@ jobs:
         run: |
           ROOT="$PWD"
           PLAT="${{ matrix.platform }}"
-          IN='{"hook_event_name":"SessionStart","agent_type":"lil-slim:orchestrator"}'
+          IN='{"hook_event_name":"UserPromptSubmit","prompt":"get a council consensus"}'
           # A fake node that wins PATH lookup and prints a marker. If run.sh ever
           # runs node, the marker shows up instead of the real hook output.
           SHIM="$(mktemp -d)"
           printf '%s\n' '#!/bin/sh' 'printf NODE-RAN' > "$SHIM/node"
           chmod +x "$SHIM/node"
           [ "$(PATH="$SHIM:$PATH" command -v node)" = "$SHIM/node" ] || { echo "shim does not win lookup"; exit 1; }
-          OUT="$(printf '%s' "$IN" | PATH="$SHIM:$PATH" sh "$ROOT/hooks/scripts/run.sh" phase-reminder)"
+          OUT="$(printf '%s' "$IN" | PATH="$SHIM:$PATH" sh "$ROOT/hooks/scripts/run.sh" council-nudge)"
           case "$OUT" in
             *NODE-RAN*) echo "run.sh used node instead of the binary: [$OUT]"; exit 1 ;;
-            *"Scheduler workflow"*) echo "ok, binary output: $(printf '%s' "$OUT" | head -c 80)" ;;
+            *"multi-model consensus"*) echo "ok, binary output: $(printf '%s' "$OUT" | head -c 80)" ;;
             *) echo "unexpected output: [$OUT]"; exit 1 ;;
           esac
           # and the fallback chain is live: without the binary, the shim is reached
           mv "$ROOT/hooks/bin/$PLAT" "$ROOT/hooks/bin/$PLAT.off"
-          OUT2="$(printf '%s' "$IN" | PATH="$SHIM:$PATH" sh "$ROOT/hooks/scripts/run.sh" phase-reminder)"
+          OUT2="$(printf '%s' "$IN" | PATH="$SHIM:$PATH" sh "$ROOT/hooks/scripts/run.sh" council-nudge)"
           mv "$ROOT/hooks/bin/$PLAT.off" "$ROOT/hooks/bin/$PLAT"
           [ "$OUT2" = "NODE-RAN" ] || { echo "fallback did not reach node: [$OUT2]"; exit 1; }
           echo "ok, fallback reaches node when the binary is absent"

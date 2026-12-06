@@ -86,7 +86,7 @@ function tree({ fake, plat = 'linux-x64', nodeScript = true } = {}) {
   const d = mkdtempSync(path.join(tmpdir(), 'lil-run-'));
   mkdirSync(path.join(d, 'hooks', 'scripts'), { recursive: true });
   copyFileSync(path.join(root, 'hooks', 'scripts', 'run.sh'), path.join(d, 'hooks', 'scripts', 'run.sh'));
-  if (nodeScript) writeFileSync(path.join(d, 'hooks', 'scripts', 'phase-reminder.mjs'), "process.stdout.write('NODE');\n");
+  if (nodeScript) writeFileSync(path.join(d, 'hooks', 'scripts', 'council-nudge.mjs'), "process.stdout.write('NODE');\n");
   if (fake !== undefined) {
     const dir = path.join(d, 'hooks', 'bin', plat);
     mkdirSync(dir, { recursive: true });
@@ -99,7 +99,7 @@ function tree({ fake, plat = 'linux-x64', nodeScript = true } = {}) {
 function run(d, env, stdin = '{}') {
   const bash = findBash();
   const sh = posix(path.join(d, 'hooks', 'scripts', 'run.sh'));
-  return spawnSync(bash, ['-c', `sh "${sh}" phase-reminder`], {
+  return spawnSync(bash, ['-c', `sh "${sh}" council-nudge`], {
     input: stdin,
     encoding: 'utf8',
     env: { PATH: process.env.PATH, ...env },
@@ -156,7 +156,7 @@ test('run.sh with neither binary nor node stays silent and notifies once at Sess
   const r = spawnSync(bash, ['-c', `sh "${sh}" tool-loop-guard`], { input: '{}', encoding: 'utf8', env: { PATH: '/usr/bin:/bin', LIL_HOOK_PLATFORM: 'linux-x64' } });
   assert.equal(r.status, 0);
   assert.equal(r.stdout, '');
-  const n = spawnSync(bash, ['-c', `sh "${sh}" phase-reminder --notice`], { input: '{}', encoding: 'utf8', env: { PATH: '/usr/bin:/bin', LIL_HOOK_PLATFORM: 'linux-x64' } });
+  const n = spawnSync(bash, ['-c', `sh "${sh}" council-nudge --notice`], { input: '{}', encoding: 'utf8', env: { PATH: '/usr/bin:/bin', LIL_HOOK_PLATFORM: 'linux-x64' } });
   assert.match(n.stdout, /no prebuilt hook binary|Node\.js .*not found/i);
   assert.match(n.stdout, /guard hooks are inactive/);
 });
@@ -206,17 +206,17 @@ test('the committed binary for this machine serves hooks through run.sh with no 
   const bash = findBash();
   if (!plat || !bash) return t.skip('no supported host or bash');
   const sh = posix(path.join(root, 'hooks', 'scripts', 'run.sh'));
-  const input = JSON.stringify({ hook_event_name: 'SessionStart', agent_type: 'lil-slim:orchestrator' });
-  const r = spawnSync(bash, ['-c', `sh "${sh}" phase-reminder`], {
+  const input = JSON.stringify({ hook_event_name: 'UserPromptSubmit', prompt: 'get a council consensus' });
+  const r = spawnSync(bash, ['-c', `sh "${sh}" council-nudge`], {
     input,
     encoding: 'utf8',
     env: { PATH: '/usr/bin:/bin', CLAUDE_PLUGIN_ROOT: posix(root) },
   });
   assert.equal(r.status, 0);
   const out = JSON.parse(r.stdout);
-  assert.match(out.hookSpecificOutput.additionalContext, /Scheduler workflow/);
+  assert.match(out.hookSpecificOutput.additionalContext, /multi-model consensus/);
   // and it is byte-identical to what the Node implementation prints
-  const n = spawnSync(process.execPath, [path.join(root, 'hooks', 'scripts', 'phase-reminder.mjs')], { input, encoding: 'utf8' });
+  const n = spawnSync(process.execPath, [path.join(root, 'hooks', 'scripts', 'council-nudge.mjs')], { input, encoding: 'utf8' });
   assert.equal(r.stdout, n.stdout);
 });
 

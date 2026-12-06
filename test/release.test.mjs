@@ -43,12 +43,11 @@ test('every hook command degrades gracefully when node is missing', (t) => {
   }
 });
 
-test('SessionStart tells the user when neither a hook binary nor node is available', (t) => {
+test('run.sh --notice tells the user when neither a hook binary nor node is available', (t) => {
   const bash = findBash();
   if (!bash) return t.skip('no bash available');
-  const group = json('hooks/hooks.json').hooks.SessionStart[0];
-  const raw = group.hooks[0].command;
-  const cmd = raw.replaceAll('${CLAUDE_PLUGIN_ROOT}', root.replaceAll('\\', '/'));
+  // the SessionStart entry carries --notice; cover run.sh directly
+  const cmd = `sh "${root.replaceAll('\\', '/')}/hooks/scripts/run.sh" council-nudge --notice`;
   const r = spawnSync(bash, ['-c', cmd], {
     input: '{}',
     encoding: 'utf8',
@@ -170,14 +169,14 @@ test('run.sh prefers a Rust binary (LIL_HOOK_BIN or hooks/bin) and falls back to
   chmodSync(fake, 0o755);
   const sh = posix(path.join(root, 'hooks', 'scripts', 'run.sh'));
   const run = (env) =>
-    spawnSync(bash, ['-c', `sh "${sh}" phase-reminder`], {
+    spawnSync(bash, ['-c', `sh "${sh}" council-nudge`], {
       input: '{}',
       encoding: 'utf8',
       env: { PATH: process.env.PATH, ...env },
     });
-  assert.equal(run({ LIL_HOOK_BIN: posix(fake) }).stdout, 'RUST:phase-reminder');
-  assert.notEqual(run({ LIL_HOOK_BIN: `${dir}/missing` }).stdout, 'RUST:phase-reminder');
-  assert.notEqual(run({}).stdout, 'RUST:phase-reminder');
+  assert.equal(run({ LIL_HOOK_BIN: posix(fake) }).stdout, 'RUST:council-nudge');
+  assert.notEqual(run({ LIL_HOOK_BIN: `${dir}/missing` }).stdout, 'RUST:council-nudge');
+  assert.notEqual(run({}).stdout, 'RUST:council-nudge');
 });
 
 test('with a Rust binary present, hooks no longer need Node', (t) => {

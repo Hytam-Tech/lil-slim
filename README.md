@@ -176,7 +176,7 @@ Make it the default for every session in `~/.claude/settings.json`, or for one p
 { "agent": "lil-slim:orchestrator" }
 ```
 
-Plain `claude` still works without it: the specialists stay available through Claude Code's own routing (their `description` fields), just without the orchestrator and the phase reminder.
+Plain `claude` still works without it: the specialists stay available through Claude Code's own routing (their `description` fields), just without the orchestrator.
 
 ### Model tiers
 
@@ -290,7 +290,6 @@ Call them as `lil-slim:<skill>` or just describe the task; Claude Code picks ski
 
 | Hook | Event | Scope | What it does |
 |---|---|---|---|
-| `phase-reminder` | SessionStart | orchestrator | Reminds the orchestrator of the plan, delegate, verify loop |
 | `absolute-path-rescue` | PreToolUse Read/Grep/Glob | plugin agents | Fixes paths that point outside the project by mistake |
 | `search-path-guard` | PreToolUse Grep/Glob | plugin agents | Stops searches over huge or irrelevant trees |
 | `tool-loop-guard` | Pre/PostToolUse | plugin agents | Breaks repeated identical tool calls |
@@ -299,6 +298,8 @@ Call them as `lil-slim:<skill>` or just describe the task; Claude Code picks ski
 | `guard-secrets` | PreToolUse Write/Edit | every session | Blocks writing secrets into files |
 | `check-json` | PostToolUse | every session | Flags invalid JSON after an edit |
 | `council-nudge` | UserPromptSubmit | every session | One-line reminder that the `council` skill exists |
+| `report-gate` | SubagentStop | `fixer`, `validator` | Blocks once if the final report lacks the required status or verdict |
+| `compact-plan` | PreCompact | every session | Asks the compaction summary to keep open plan files by path |
 
 Each hook is one entry in `hooks/hooks.json` (command: `sh "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh" <script-name>`) plus one script in `hooks/scripts/`. Remove the entry to disable a hook. Scripts export a pure `decide(input, deps)` and run through `runHook` in `hooks/scripts/lib/hook-io.mjs`, which exits 0 silently on any error, so a hook bug never blocks your work.
 
@@ -354,11 +355,11 @@ Add one script to `hooks/scripts/` that exports `decide(input, deps)` and calls 
 
 ## Hooks: prebuilt Rust, Node as fallback
 
-All nine hooks ship as one small Rust binary per platform in `hooks/bin/` (`linux-x64`, `linux-arm64`, `darwin-arm64`, `darwin-x64`, `windows-x64`; about 1-1.5 MB each). `hooks/scripts/run.sh` picks the one for your OS and CPU. **Node.js is not needed** on those platforms.
+All ten hooks ship as one small Rust binary per platform in `hooks/bin/` (`linux-x64`, `linux-arm64`, `darwin-arm64`, `darwin-x64`, `windows-x64`; about 1-1.5 MB each). `hooks/scripts/run.sh` picks the one for your OS and CPU. **Node.js is not needed** on those platforms.
 
 - **Fallback:** on any other platform, if the binary cannot start, or if it exits 3 (an older binary that does not know the hook), `run.sh` runs the equivalent Node scripts (Node 18+). If neither is available the hooks stay silent and SessionStart tells you once.
 - **Never blocks:** a crashing or missing hook never produces an error exit.
-- **Same behavior:** `hooks/rust/parity.mjs` feeds 157 events to both implementations and requires identical output. CI runs it against the committed binaries natively on all five platforms.
+- **Same behavior:** `hooks/rust/parity.mjs` feeds 188 events to both implementations and requires identical output. CI runs it against the committed binaries natively on all five platforms.
 - **Integrity:** `hooks/bin/SHA256SUMS` lists every binary, and `hooks/bin/BUILD.json` records a hash of the exact Rust sources they were built from. A test fails if `hooks/rust` changes without the binaries being rebuilt.
 - **Built in CI, not on a laptop:** the `binaries` workflow builds all five from the locked sources (static where the platform allows; macOS binaries link only the system libSystem). Rebuild with the workflow, download the artifacts, then `node hooks/rust/update-binaries.mjs <artifacts-dir>` and review the change as a normal pull request.
 - **Trust:** the binaries are opaque. To audit one, build `hooks/rust` yourself (`cargo build --release --locked`) and compare its behavior with `parity.mjs`; byte-identical rebuilds are not guaranteed across toolchains. Remove `hooks/bin` to force the Node scripts.
