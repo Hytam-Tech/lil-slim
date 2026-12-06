@@ -1,6 +1,6 @@
 ---
 name: validator
-description: "Runs tests, lint, typecheck, build; returns concise failure evidence, full logs on disk."
+description: "Runs tests, lint, typecheck, build; returns concise failure evidence, full logs on disk. Not for commits, pushes, or other Git operations."
 tools: Read, Glob, Grep, Bash
 model: haiku
 effort: low

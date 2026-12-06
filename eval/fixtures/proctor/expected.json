@@ -1,0 +1,7 @@
+[
+  {"id":"P1-failure-path","file":"src/cart.js","lines":[8,12],"also":[{"file":"test/cart.test.js","lines":[6,8]}],"what":"parseQuantity RangeError path never tested"},
+  {"id":"P2-boundary","file":"src/cart.js","lines":[19,21],"also":[{"file":"test/cart.test.js","lines":[23,29]}],"what":"shippingFee exactly 100.00 boundary never tested (tests use 99.99 and 150)"},
+  {"id":"P3-mock-only","file":"test/cart.test.js","lines":[37,43],"also":[{"file":"src/cart.js","lines":[42,46]}],"what":"checkout test only asserts notifier mock was called; not payload or return value"},
+  {"decoy":true,"id":"D1-getter","file":"src/cart.js","lines":[29,31],"what":"trivial currency getter untested"},
+  {"decoy":true,"id":"D2-private-helper","file":"src/cart.js","lines":[49,52],"what":"round2 covered indirectly via total rounding test"}
+]

@@ -59,17 +59,17 @@ test('isMain survives a junction path to the plugin', () => {
   symlinkSync(path.join(here, '..'), link, 'junction');
   const r = spawnSync(
     process.execPath,
-    [path.join(link, 'hooks', 'scripts', 'phase-reminder.mjs')],
+    [path.join(link, 'hooks', 'scripts', 'council-nudge.mjs')],
     {
       input: JSON.stringify({
-        hook_event_name: 'SessionStart',
-        agent_type: 'lil-slim:orchestrator',
+        hook_event_name: 'UserPromptSubmit',
+        prompt: 'get a council consensus',
       }),
       encoding: 'utf8',
     },
   );
   assert.equal(r.status, 0);
-  assert.match(r.stdout, /Scheduler workflow/);
+  assert.match(r.stdout, /multi-model consensus/);
 });
 
 test('denyOutput and contextOutput shape', () => {
