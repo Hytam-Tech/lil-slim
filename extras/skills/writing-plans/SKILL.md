@@ -194,7 +194,7 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 
 After the tasks are done and the final checks are green:
 
-- **Always:** `arbiter` on the branch diff against the design doc's definition of done.
+- **Always:** `arbiter` on the branch diff against the design doc's definition of done. Pass it the `validator` report — the exact commands, their exit statuses, and the log paths — so its findings rest on what the code did, not on what the diff looks like. A claim the run already settled is not a finding.
 - **`paladin`** only if the diff touches authz, sessions, secrets, untrusted input, or command execution.
 - **`hunter`** only if the diff adds or changes retries, fallbacks, or catch blocks.
 - **`proctor`** only if the tests the plan asked for are thin or absent.

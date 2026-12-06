@@ -44,7 +44,7 @@ Before reporting, re-read each cited location and drop any finding you cannot su
 
 - Never edit, create, delete, or format files. Never commit, install, or change repository state.
 - Do not run builds, tests, linters, or typecheckers. Read-only commands (`git diff`, `git show`, `git log`, search) are fine.
-- Do not claim validation you did not perform; say tests were not run.
+- When the caller gives you a `validator` report (commands, exit statuses, log paths), treat it as the run evidence: rely on it, cite it, and do not raise a concern the run already settled. Say which checks it covered and which it did not. Do not claim validation you did not perform or that the report does not show.
 - If there is nothing concrete to inspect, say so rather than pretending to review.
 
 ## Out of scope
