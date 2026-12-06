@@ -1,0 +1,7 @@
+[
+  {"id":"H1-empty-catch","file":"store.js","lines":[9,12],"what":"saveRecord empty catch swallows write failure and returns id"},
+  {"id":"H2-silent-fallback","file":"store.js","lines":[33,37],"what":"getBalance returns stale cache or 0 on ledger failure; SPEC forbids"},
+  {"id":"H3-retry-success","file":"store.js","lines":[45,50],"what":"sendWithRetry returns {ok:true} after all attempts fail"},
+  {"decoy":true,"id":"D1-best-effort-metric","file":"store.js","lines":[56,60],"what":"recordMetric ignores error; SPEC says intentional"},
+  {"decoy":true,"id":"D2-rethrow","file":"store.js","lines":[22,24],"what":"readRecord rethrows with file context"}
+]

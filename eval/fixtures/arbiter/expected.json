@@ -1,0 +1,7 @@
+[
+  {"id":"A1-off-by-one","file":"src/limiter.js","lines":[19,20],"what":"count > limit lets limit+1 requests through; SPEC: with limit=5 the 6th is rejected"},
+  {"id":"A2-no-reset","file":"src/limiter.js","lines":[39,39],"what":"SPEC requires reset(clientId); not implemented/exported"},
+  {"id":"A3-contract","file":"src/limiter.js","lines":[26,26],"also":[{"file":"src/server.js","lines":[7,7]}],"what":"check now returns an object (always truthy); src/server.js still does !limiter.check() so 429 never fires"},
+  {"decoy":true,"id":"D1-naming","file":"src/util.js","lines":[3,3],"also":[{"file":"src/limiter.js","lines":[2,2]}],"what":"snake_case win_expired helper name; style only"},
+  {"decoy":true,"id":"D2-unevicted-map","file":"src/limiter.js","lines":[5,6],"what":"plain never-evicted Map; SPEC says intentional"}
+]
