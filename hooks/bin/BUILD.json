@@ -1,30 +1,30 @@
 {
-  "sourceHash": "3edf84fc17bd890f4c5a53d05664de2160b1edd92e3bfe3b58337f4a68f122e3",
+  "sourceHash": "19a96e7d29383be8c8ddf2d1b0125b748c843875ab4fbf4dcabbefa91b50b08f",
   "platforms": {
     "linux-x64": {
       "file": "linux-x64/lil-hook",
       "bytes": 1574256,
-      "sha256": "393dacb270fc32bacf2ebca08949ff32561c839c580f055c25de22afd575f61a"
+      "sha256": "f7b05bcb08ae3a2d2ebe337371304851eabc4f1833a0c0971f4357096d53d6ec"
     },
     "linux-arm64": {
       "file": "linux-arm64/lil-hook",
       "bytes": 1250120,
-      "sha256": "bed24a91f7012f77559ce2b2ff833451c81acb45a575a90176420122ea9ff669"
+      "sha256": "c97ec9d664858750c7d5106fbb7d9fedba7e013006af1401feabaa78cc59afb7"
     },
     "darwin-arm64": {
       "file": "darwin-arm64/lil-hook",
       "bytes": 1133264,
-      "sha256": "19b4fcccbd0fb9b3abc2fe4b9c48589ebf39bd36803acf012fb490cf4be6fe19"
+      "sha256": "45b259571f63324381bb2be7537130b85d8a0f60fdbb73c6e69112a3567d4c96"
     },
     "darwin-x64": {
       "file": "darwin-x64/lil-hook",
       "bytes": 1243440,
-      "sha256": "30f895e0a298dd8f94a26ee91b68ce34a9c1de4a4539db03f4181436a5708376"
+      "sha256": "e6c282ea128e394c623d0b0f5ddbac6a2c2fa66af23af96a67a06446da818e1c"
     },
     "windows-x64": {
       "file": "windows-x64/lil-hook.exe",
       "bytes": 1283072,
-      "sha256": "1dbd2b3168218230d79835a373d0d44d694a8e55557cf3075dae56f842361259"
+      "sha256": "6f29b2e1b979e72fde726035ab82ca10d78d05a3be64c10232b9d118c74b98be"
     }
   }
 }
