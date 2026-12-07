@@ -288,8 +288,10 @@ test('every agent that can commit is told not to add a Claude Code co-author', (
     return allow !== null ? /\bBash\b/.test(allow) : !/\bBash\b/.test(deny);
   });
   assert.ok(committers.length >= 5, 'expected several agents with Bash');
-  // apprentice commits as its job, so it carries the rule itself; the others
-  // inherit it from the session skill, which this suite checks separately.
+  // apprentice and smith are the two told to commit, so each carries the rule
+  // itself; the others inherit it from the session skill, checked separately.
   assert.match(extraAgents['apprentice'].body, /Co-Authored-By/i);
   assert.match(extraAgents['apprentice'].body, /do not add|never add|omit/i);
+  assert.match(agents['smith'].body, /Co-Authored-By/i);
+  assert.match(agents['smith'].body, /no `Co-Authored-By`|do not add|never add|omit/i);
 });

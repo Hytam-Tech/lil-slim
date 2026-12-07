@@ -5,7 +5,7 @@ description: "Multi-model consensus for high-stakes decisions. Use when the user
 
 # Council Mode
 
-Orchestrator-only. Runs the same question past several independent seats (each a
+Marshal-only (the main agent that can dispatch). Runs the same question past several independent seats (each a
 different Claude model), then merges the answers. Claude Code subagents can only
 use Claude models, so diversity comes from model tier (opus, sonnet, haiku),
 not provider. Edit the roster below to change it.
@@ -29,7 +29,7 @@ not provider. Edit the roster below to change it.
    on stragglers.
 4. Dispatch one `Agent` call with `subagent_type` `conclave`, `model` default,
    prompt = the question plus each seat's name, model, and full reply.
-5. Answer the user with the council agent's report verbatim: keep its three
+5. Answer the user with the conclave agent's report verbatim: keep its three
    headings exactly as written (`## Council Response`, `## Per-Councillor Details`,
    `## Council Summary`) and its Consensus Level wording. Do not rename, merge,
    or reorder them. Add your own view only after the report, under a separate

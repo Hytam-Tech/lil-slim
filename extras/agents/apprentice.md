@@ -1,6 +1,6 @@
 ---
 name: apprentice
-description: "Runs routine shell work, normal Git commits and pushes, and bounded validation; returns concise execution evidence. Not for running a test, lint, or build suite and triaging its failures."
+description: "Runs routine shell work, normal Git commits and pushes, and single bounded commands; returns concise execution evidence. Not for running a test, lint, or build suite or triaging its failures (use lil-slim:assayer)."
 tools: Read, Glob, Grep, Bash
 model: sonnet
 ---
