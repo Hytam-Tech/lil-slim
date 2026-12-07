@@ -27,15 +27,15 @@ Skills set the process. The agents do the work: dispatch them with the Agent too
 
 | Situation | Skill | Agents it uses |
 |---|---|---|
-| New feature, vague or undecided request | `brainstorming` | `oracle` (builder check), `designer` (UI mockups) |
-| Settled spec, multi-step work | `writing-plans` | `explorer` (recon) |
-| A plan file exists, or a large multi-phase effort | `subagent-driven-development` | `fixer` implements, `arbiter` reviews, `validator` runs tests |
-| Bug, failing test, odd behavior, patches piling up | `systematic-debugging` | `explorer`, `debugger` (runtime), `validator` |
-| Writing code | `test-driven-development` | `fixer` |
-| About to claim done or passing | `verification-before-completion` | `validator` |
-| Work needs review, or feedback arrives | `requesting-code-review`, `receiving-code-review` | `arbiter`, plus `hunter`, `paladin`, `proctor`, `janitor` |
+| New feature, vague or undecided request | `brainstorming` | `sage` (builder check), `artisan` (UI mockups) |
+| Settled spec, multi-step work | `writing-plans` | `ranger` (recon) |
+| A plan file exists, or a large multi-phase effort | `subagent-driven-development` | `smith` implements, `magistrate` reviews, `assayer` runs tests |
+| Bug, failing test, odd behavior, patches piling up | `systematic-debugging` | `ranger`, `surgeon` (runtime), `assayer` |
+| Writing code | `test-driven-development` | `smith` |
+| About to claim done or passing | `verification-before-completion` | `assayer` |
+| Work needs review, or feedback arrives | `requesting-code-review`, `receiving-code-review` | `magistrate`, plus `tracker`, `warden`, `trialmaster`, `sweeper` |
 | Tests pass, decide how to integrate | `finishing-a-development-branch` | none |
-| High-stakes decision | `council` | `councillor`, `council` |
+| High-stakes decision | `council` | `elder`, `conclave` |
 | Parallel or risky work needs isolation | `lil-slim:worktrees` | none |
 
 ## Cost discipline

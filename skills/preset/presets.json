@@ -1,27 +1,27 @@
 {
   "cheap": {
     "*": { "model": "haiku", "effort": "low" },
-    "oracle": { "model": "sonnet", "effort": "high" },
-    "designer": { "model": "sonnet", "effort": "medium" },
-    "orchestrator": { "model": "sonnet", "effort": "medium" }
+    "sage": { "model": "sonnet", "effort": "high" },
+    "artisan": { "model": "sonnet", "effort": "medium" },
+    "marshal": { "model": "sonnet", "effort": "medium" }
   },
   "balanced": {
     "*": { "model": "sonnet", "effort": "medium" },
-    "explorer": { "model": "haiku", "effort": "low" },
-    "observer": { "model": "haiku", "effort": "low" },
-    "validator": { "model": "haiku", "effort": "low" },
-    "oracle": { "model": "sonnet", "effort": "high" }
+    "ranger": { "model": "haiku", "effort": "low" },
+    "scryer": { "model": "haiku", "effort": "low" },
+    "assayer": { "model": "haiku", "effort": "low" },
+    "sage": { "model": "sonnet", "effort": "high" }
   },
   "mine": {
     "*": { "model": "sonnet", "effort": "high" },
-    "orchestrator": { "model": "opus", "effort": "high" },
+    "marshal": { "model": "opus", "effort": "high" },
     "reverser": null,
     "reverser-light": null
   },
   "max": {
     "*": { "model": "opus", "effort": "high" },
-    "explorer": { "model": "sonnet", "effort": "medium" },
-    "observer": { "model": "sonnet", "effort": "medium" },
-    "validator": { "model": "sonnet", "effort": "low" }
+    "ranger": { "model": "sonnet", "effort": "medium" },
+    "scryer": { "model": "sonnet", "effort": "medium" },
+    "assayer": { "model": "sonnet", "effort": "low" }
   }
 }

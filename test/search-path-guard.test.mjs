@@ -17,7 +17,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const scriptsSrc = path.join(here, '..', 'hooks', 'scripts');
 
 const agentsDir = mkdtempSync(path.join(tmpdir(), 'omcs-guard-agents-'));
-writeFileSync(path.join(agentsDir, 'explorer.md'), '---\nname: explorer\n---\n');
+writeFileSync(path.join(agentsDir, 'ranger.md'), '---\nname: ranger\n---\n');
 
 const err = (code) => () => {
   throw Object.assign(new Error(code), { code });
@@ -25,7 +25,7 @@ const err = (code) => () => {
 const ok = () => {};
 const WS = '/w/proj';
 const base = (over = {}) => ({
-  agent_type: 'lil-slim:explorer',
+  agent_type: 'lil-slim:ranger',
   cwd: WS,
   tool_name: 'Grep',
   tool_input: { pattern: 'x', path: 'src' },
@@ -127,8 +127,8 @@ test('e2e: real missing path denies through the CLI', () => {
   mkdirSync(path.join(scripts, 'lib'), { recursive: true });
   mkdirSync(path.join(plugin, 'agents'));
   writeFileSync(
-    path.join(plugin, 'agents', 'explorer.md'),
-    '---\nname: explorer\n---\n',
+    path.join(plugin, 'agents', 'ranger.md'),
+    '---\nname: ranger\n---\n',
   );
   for (const f of [
     'search-path-guard.mjs',
@@ -143,7 +143,7 @@ test('e2e: real missing path denies through the CLI', () => {
     [path.join(scripts, 'search-path-guard.mjs')],
     {
       input: JSON.stringify({
-        agent_type: 'lil-slim:explorer',
+        agent_type: 'lil-slim:ranger',
         cwd,
         tool_name: 'Grep',
         tool_input: { pattern: 'x', path: 'does-not-exist' },
@@ -183,7 +183,7 @@ test('real filesystem: a path under a regular file is denied (ENOTDIR on POSIX, 
   writeFileSync(path.join(dir, 'f.txt'), 'x');
   const out = decide(
     {
-      agent_type: 'lil-slim:explorer',
+      agent_type: 'lil-slim:ranger',
       cwd: dir,
       tool_name: 'Grep',
       tool_input: { pattern: 'x', path: 'f.txt/sub' },

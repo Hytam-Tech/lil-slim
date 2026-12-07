@@ -1,5 +1,5 @@
 ---
-name: proctor
+name: trialmaster
 description: "Read-only test-sufficiency review: behavioral coverage, regression risk, high-value gaps. Not for writing or running tests, or general code review."
 tools: Read, Glob, Grep, Bash
 model: sonnet

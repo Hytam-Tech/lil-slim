@@ -21,7 +21,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const script = path.join(here, '..', 'hooks', 'scripts', 'absolute-path-rescue.mjs');
 
 const agentsDir = mkdtempSync(path.join(tmpdir(), 'omcs-rescue-agents-'));
-writeFileSync(path.join(agentsDir, 'explorer.md'), '---\nname: explorer\n---\n');
+writeFileSync(path.join(agentsDir, 'ranger.md'), '---\nname: ranger\n---\n');
 
 const WS = '/home/u/Work/Parent/Child/Project';
 const CAND = `${WS}/src/a.ts`;
@@ -74,7 +74,7 @@ test('findRescuedSuffix handles win32 forward-slash guesses', () => {
 });
 
 const base = (over = {}) => ({
-  agent_type: 'lil-slim:explorer',
+  agent_type: 'lil-slim:ranger',
   cwd: WS,
   tool_name: 'Read',
   tool_input: {
@@ -147,8 +147,8 @@ test('e2e: rescues a real dropped-parent path through the CLI', () => {
   const plugin = mkdtempSync(path.join(tmpdir(), 'omcs-plugin-'));
   mkdirSync(path.join(plugin, 'agents'));
   writeFileSync(
-    path.join(plugin, 'agents', 'explorer.md'),
-    '---\nname: explorer\n---\n',
+    path.join(plugin, 'agents', 'ranger.md'),
+    '---\nname: ranger\n---\n',
   );
   const scripts = path.join(plugin, 'hooks', 'scripts');
   mkdirSync(path.join(scripts, 'lib'), { recursive: true });
@@ -163,7 +163,7 @@ test('e2e: rescues a real dropped-parent path through the CLI', () => {
     [path.join(scripts, 'absolute-path-rescue.mjs')],
     {
       input: JSON.stringify({
-        agent_type: 'lil-slim:explorer',
+        agent_type: 'lil-slim:ranger',
         cwd: ws,
         tool_name: 'Read',
         tool_input: { file_path: guess },

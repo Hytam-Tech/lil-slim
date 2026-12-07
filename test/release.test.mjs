@@ -107,7 +107,7 @@ test('third-party notices cover every adapted agent author and upstream license'
   for (const a of ['capyBearista', 'hbollon', 'stevio2d', 'Alvin', 'Cole Medin']) {
     assert.ok(n.includes(a), a);
   }
-  for (const a of ['arbiter', 'chronicler', 'debugger', 'documenter', 'hunter', 'janitor', 'paladin', 'proctor', 'validator']) {
+  for (const a of ['magistrate', 'loremaster', 'surgeon', 'scribe', 'tracker', 'sweeper', 'warden', 'trialmaster', 'assayer']) {
     assert.match(n, new RegExp(`\\b${a}\\b`), a);
   }
 });

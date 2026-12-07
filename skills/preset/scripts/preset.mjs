@@ -1,7 +1,7 @@
 // Usage: node preset.mjs <name> [--dir <agents-dir>]... [--cache]   |   node preset.mjs --list
 // Rewrites `model:` and `effort:` frontmatter lines of each agent named in presets.json.
 // Entry value: "haiku" (model only) or { "model": "sonnet", "effort": "high" }.
-// model "inherit" removes the line. Any agent listed (orchestrator included) is changed; unlisted are not.
+// model "inherit" removes the line. Any agent listed (marshal included) is changed; unlisted are not.
 // Key "*" is the default for every other .md in the target dirs; a null entry leaves that agent untouched.
 // --dir may repeat. --cache adds the newest installed lil-slim plugin cache agents dir.
 // Default (no --dir/--cache): the agents dir next to this checkout.

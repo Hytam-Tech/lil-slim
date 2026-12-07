@@ -1,15 +1,15 @@
 # Reviewer-prompt eval
 
-Checks whether a shorter `arbiter` / `hunter` / `proctor` prompt keeps recall and adds no noise.
+Checks whether a shorter `magistrate` / `tracker` / `trialmaster` prompt keeps recall and adds no noise.
 Each agent reviews a tiny JS repo with 3 seeded defects and 2 decoys (`fixtures/<agent>/expected.json`).
 
 ## Rerun
 ```
 sh eval/make-fixtures.sh            # optional; run.mjs rebuilds repos in $TMPDIR/lil-eval
-node eval/run.mjs --agent arbiter --prompt eval/prompts/<set>/arbiter.md --runs 3 --label <set>
+node eval/run.mjs --agent magistrate --prompt eval/prompts/<set>/magistrate.md --runs 3 --label <set>
 node eval/score.mjs --label <set>
 node eval/score.mjs --compare baseline <set>
-node eval/score.mjs --show arbiter --label <set>   # which ids matched + channel, per run (--label defaults to baseline)
+node eval/score.mjs --show magistrate --label <set>   # which ids matched + channel, per run (--label defaults to baseline)
 ```
 Prompts are body-only (no frontmatter). `prompts/baseline/` = pre-trim snapshot. Raw outputs: `results/<label>/`.
 Runs use `claude -p`, sonnet/high, tools Read,Glob,Grep,Bash, `--setting-sources=` (no user/project settings, hooks, vault),
@@ -24,7 +24,7 @@ Decoy attribution: a cited location within +-3 of BOTH a real defect and a decoy
 
 ## Scorer limits
 - A finding described in prose with neither a `file:line` ref nor a quotable unique snippet is still a miss.
-- Snippets are weak evidence in `proctor` (test names and assertions are quoted as "existing coverage" too, so a quote does not prove the gap was flagged). Hunter/arbiter snippets are tighter.
+- Snippets are weak evidence in `trialmaster` (test names and assertions are quoted as "existing coverage" too, so a quote does not prove the gap was flagged). Tracker/magistrate snippets are tighter.
 - Right line or snippet but wrong reason still counts as found. Spot-check with `--show` + the raw output.
 - Decoy hit = any ref outside real defects near a decoy, even if the output only mentions it as "not an issue". Decoys discussed without a line number are not seen at all. Read the output.
 - Correctness of the model's reasoning, severity, and fix quality are not scored.

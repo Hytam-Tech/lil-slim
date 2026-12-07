@@ -6,13 +6,13 @@ description: Manage Git worktrees as safe isolated coding lanes for complex, ris
 # Worktrees Orchestration Protocol
 
 The `worktrees` skill provides an opinionated, safe orchestration protocol for
-managing Git worktrees as isolated coding lanes. Its value is giving the orchestrator (`lil-slim:orchestrator`) a consistent workflow for parallel agents, risky experiments, integration review, and cleanup.
+managing Git worktrees as isolated coding lanes. Its value is giving the marshal (`lil-slim:marshal`) a consistent workflow for parallel agents, risky experiments, integration review, and cleanup.
 
 ## Core Contract
 
-This is an **orchestrator-only** workflow. Other specialists such as `lil-slim:fixer`
-or `lil-slim:designer` can be assigned tasks inside a worktree lane, but the
-Orchestrator owns lane planning, branch/path selection, file ownership,
+This is an **marshal-only** workflow. Other specialists such as `lil-slim:smith`
+or `lil-slim:artisan` can be assigned tasks inside a worktree lane, but the
+Marshal owns lane planning, branch/path selection, file ownership,
 delegation, diff validation, integration, and cleanup.
 
 All worktrees reside under the default path:
@@ -39,7 +39,7 @@ structural tracking:
       "path": ".lil-slim/worktrees/feature-auth-v2",
       "base": "main",
       "purpose": "refactor authentication flow to use OAuth2",
-      "owner": "orchestrator",
+      "owner": "marshal",
       "status": "active",
       "areas": ["src/auth", "src/config"],
       "createdAt": "2026-06-14T12:00:00.000Z"
@@ -57,7 +57,7 @@ project convention.
 
 ## Safety Guidelines
 
-Before executing any Git mutation command, the Orchestrator must observe the
+Before executing any Git mutation command, the Marshal must observe the
 following guards:
 
 ### 1. Pre-Flight Checklist

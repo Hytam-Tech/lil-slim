@@ -25,7 +25,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const scriptsSrc = path.join(here, '..', 'hooks', 'scripts');
 
 const agentsDir = mkdtempSync(path.join(tmpdir(), 'omcs-loop-agents-'));
-writeFileSync(path.join(agentsDir, 'explorer.md'), '---\nname: explorer\n---\n');
+writeFileSync(path.join(agentsDir, 'ranger.md'), '---\nname: ranger\n---\n');
 
 const fresh = () => ({
   agentsDir,
@@ -34,7 +34,7 @@ const fresh = () => ({
 const ev = (event, over = {}) => ({
   hook_event_name: event,
   session_id: 's1',
-  agent_type: 'lil-slim:explorer',
+  agent_type: 'lil-slim:ranger',
   tool_name: 'Read',
   tool_input: { file_path: '/a' },
   tool_response: { content: 'same' },
@@ -163,8 +163,8 @@ test('e2e: 3rd identical PostToolUse through the CLI warns', () => {
   mkdirSync(path.join(scripts, 'lib'), { recursive: true });
   mkdirSync(path.join(plugin, 'agents'));
   writeFileSync(
-    path.join(plugin, 'agents', 'explorer.md'),
-    '---\nname: explorer\n---\n',
+    path.join(plugin, 'agents', 'ranger.md'),
+    '---\nname: ranger\n---\n',
   );
   for (const f of ['tool-loop-guard.mjs', 'lib/hook-io.mjs']) {
     copyFileSync(path.join(scriptsSrc, f), path.join(scripts, f));
@@ -226,7 +226,7 @@ test('concurrent writers leave no temp files and never throw', async () => {
     )};
 const [dir, agentsDir] = process.argv.slice(2);
 for (let i = 0; i < 25; i += 1) {
-  decide({ hook_event_name: 'PostToolUse', session_id: 's', agent_type: 'lil-slim:explorer', tool_name: 'Read', tool_input: { file_path: '/a' }, tool_response: { c: 1 } }, { dir, agentsDir });
+  decide({ hook_event_name: 'PostToolUse', session_id: 's', agent_type: 'lil-slim:ranger', tool_name: 'Read', tool_input: { file_path: '/a' }, tool_response: { c: 1 } }, { dir, agentsDir });
 }`,
   );
   await Promise.all(

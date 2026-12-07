@@ -13,9 +13,9 @@ in the target dirs (so newly added agents are covered); a `null` entry leaves th
 | Preset | Idea |
 |---|---|
 | `cheap` | haiku for search/chores, sonnet for the rest |
-| `balanced` | default: sonnet for oracle, designer, fixer; haiku for explorer, observer |
+| `balanced` | default: sonnet for sage, artisan, smith; haiku for ranger, scryer |
 | `max` | opus almost everywhere |
-| `mine` | opus:high orchestrator, sonnet:high for everything else |
+| `mine` | opus:high marshal, sonnet:high for everything else |
 
 ## Run
 

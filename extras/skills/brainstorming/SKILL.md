@@ -177,7 +177,7 @@ the look itself is theirs to decide:
 - a structure that's easier to see than read: a diagram, a timeline, a map
 
 Use text sketches, or a throwaway HTML mockup they can open in a browser
-(delegate it to `lil-slim:designer`), for mockups to react to and
+(delegate it to `lil-slim:artisan`), for mockups to react to and
 side-by-side options.
 
 **Spike to feel things out.** Agentic work is waterfall, but very, very

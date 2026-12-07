@@ -34,7 +34,7 @@ test('it routes every workflow skill and names the agent that does the work', ()
   const t = read(SKILL);
   for (const s of [...WORKFLOW, 'council']) assert.match(t, new RegExp(`\`${s}\``), s);
   assert.match(t, /`lil-slim:worktrees`/);
-  for (const a of ['oracle', 'designer', 'explorer', 'fixer', 'arbiter', 'validator', 'debugger', 'hunter', 'paladin', 'proctor', 'janitor']) {
+  for (const a of ['sage', 'artisan', 'ranger', 'smith', 'magistrate', 'assayer', 'surgeon', 'tracker', 'warden', 'trialmaster', 'sweeper']) {
     assert.match(t, new RegExp(`\`${a}\``), `agent ${a} not mentioned`);
   }
 });
@@ -64,8 +64,8 @@ test('it stays small, because it is injected at the start of every session', () 
 });
 
 // ---- the hook -------------------------------------------------------------
-test('SessionStart for the orchestrator injects the skill, wrapped like the original', () => {
-  const out = decide(start({ agent_type: 'lil-slim:orchestrator' }));
+test('SessionStart for the marshal injects the skill, wrapped like the original', () => {
+  const out = decide(start({ agent_type: 'lil-slim:marshal' }));
   const c = ctx(out);
   assert.equal(out.hookSpecificOutput.hookEventName, 'SessionStart');
   assert.match(c, /^<EXTREMELY_IMPORTANT>\nYou have lil-slim skills\./);
@@ -75,7 +75,7 @@ test('SessionStart for the orchestrator injects the skill, wrapped like the orig
 });
 
 test('the injected text has no frontmatter and no carriage returns', () => {
-  const c = ctx(decide(start({ agent_type: 'lil-slim:orchestrator' })));
+  const c = ctx(decide(start({ agent_type: 'lil-slim:marshal' })));
   assert.doesNotMatch(c, /name: using-lil-slim/);
   assert.doesNotMatch(c, /\r/);
 });
@@ -85,9 +85,9 @@ test('a plain session (no agent_type) gets it too, like the original', () => {
 });
 
 test('other agents, other plugins, and other events get nothing', () => {
-  assert.equal(decide(start({ agent_type: 'lil-slim:explorer' })), null);
-  assert.equal(decide(start({ agent_type: 'other:orchestrator' })), null);
-  assert.equal(decide(start({ agent_type: 'orchestrator' })), null);
+  assert.equal(decide(start({ agent_type: 'lil-slim:ranger' })), null);
+  assert.equal(decide(start({ agent_type: 'other:marshal' })), null);
+  assert.equal(decide(start({ agent_type: 'marshal' })), null);
   assert.equal(decide({ hook_event_name: 'PreToolUse' }), null);
   assert.equal(decide({}), null);
 });
@@ -113,8 +113,8 @@ test('hooks.json does not wire skill-bootstrap, and README marks it inactive', (
   assert.match(read('README.md'), /## Skills load automatically \(extras, inactive\)/);
 });
 
-test('the orchestrator no longer carries its own copy of the routing', () => {
-  const o = read('agents/orchestrator.md');
+test('the marshal no longer carries its own copy of the routing', () => {
+  const o = read('agents/marshal.md');
   assert.doesNotMatch(o, /<Skills>/);
   assert.doesNotMatch(o, /prefer a working result now over a perfect plan later/);
 });

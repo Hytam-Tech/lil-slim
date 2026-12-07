@@ -5,7 +5,7 @@
     {
       "name": "lil-slim",
       "source": "./",
-      "description": "Lightweight orchestrator + specialist workflow for Claude Code, ported from oh-my-opencode-slim."
+      "description": "Lightweight marshal + specialist workflow for Claude Code, ported from oh-my-opencode-slim."
     }
   ]
 }

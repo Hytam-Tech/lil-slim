@@ -23,7 +23,7 @@ mkdirSync(path.join(ws, 'src'), { recursive: true });
 writeFileSync(path.join(ws, 'src', 'links.js'), 'x');
 writeFileSync(path.join(ws, 'f.txt'), 'x');
 const A = (n) => `lil-slim:${n}`;
-const base = (over = {}) => ({ agent_type: A('explorer'), cwd: ws, session_id: 's', ...over });
+const base = (over = {}) => ({ agent_type: A('ranger'), cwd: ws, session_id: 's', ...over });
 const sep = path.sep;
 const wsParent = path.dirname(ws);
 const guessRoot = path.join(path.dirname(wsParent), 'zz-gone', path.basename(ws), 'src', 'links.js');
@@ -32,10 +32,10 @@ const cases = [];
 const add = (name, hook, input, env = {}, own = false) => cases.push({ name, hook, input, env, own });
 
 // skill-bootstrap reads the skill file from the plugin root (Node: next to its own script; Rust: CLAUDE_PLUGIN_ROOT)
-for (const [n, over] of [['orchestrator', { agent_type: A('orchestrator') }], ['plain session', { agent_type: undefined }], ['explorer', { agent_type: A('explorer') }], ['foreign prefix', { agent_type: 'other:orchestrator' }], ['bare orchestrator', { agent_type: 'orchestrator' }]]) {
+for (const [n, over] of [['marshal', { agent_type: A('marshal') }], ['plain session', { agent_type: undefined }], ['ranger', { agent_type: A('ranger') }], ['foreign prefix', { agent_type: 'other:marshal' }], ['bare marshal', { agent_type: 'marshal' }]]) {
   add(`bootstrap: ${n}`, 'skill-bootstrap', { hook_event_name: 'SessionStart', ...over });
 }
-add('bootstrap: wrong event', 'skill-bootstrap', { hook_event_name: 'PreToolUse', agent_type: A('orchestrator') });
+add('bootstrap: wrong event', 'skill-bootstrap', { hook_event_name: 'PreToolUse', agent_type: A('marshal') });
 for (const v of ['off', 'OFF', '0', 'false', 'no', 'on', '']) add(`bootstrap: LIL_SLIM_SKILLS=${v || '(empty)'}`, 'skill-bootstrap', { hook_event_name: 'SessionStart' }, { LIL_SLIM_SKILLS: v });
 
 for (const [n, tool, p] of [['missing', 'Grep', 'nope-dir'], ['existing', 'Grep', 'src'], ['file-as-dir', 'Glob', 'f.txt/sub'], ['undefined-glob', 'Glob', 'undefined'], ['empty', 'Grep', ''], ['absolute-missing', 'Grep', path.join(ws, 'gone')]]) {
@@ -54,9 +54,9 @@ add('rescue: Grep path key', 'absolute-path-rescue', base({ hook_event_name: 'Pr
 add('rescue: Edit ignored', 'absolute-path-rescue', base({ hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: guessRoot } }));
 
 const shellCmds = ['rm -rf src', 'git status --short', 'git commit -am x', 'sed -i s/a/b/ f', 'echo hi > out.txt', 'echo hi > /dev/null', 'node --test 2>&1 | tail -3', 'ls && rm x', 'cat a | tee out', 'node -e "require(\'fs\').writeFileSync(\'a\',\'b\')"', 'bash -c "rm -rf x"', 'find . -name x -delete', 'grep -l x . | xargs rm', 'npm install zod', 'git diff HEAD --stat', 'mktemp -d', `rm -rf ${path.join(tmpdir(), 'scratch').replaceAll('\\', '/')}`, 'echo $(rm -rf x)', 'cd "/w" && git log --oneline | head -5', 'curl -o x http://y', 'eval "rm x"', 'FOO=1 rm x', 'cat <<EOF\nhi\nEOF', 'a & b'];
-for (const c of shellCmds) for (const a of ['arbiter', 'validator']) add(`shell[${a}]: ${c.slice(0, 40)}`, 'readonly-shell-guard', base({ agent_type: A(a), hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: c } }));
-add('shell: Read tool ignored', 'readonly-shell-guard', base({ agent_type: A('arbiter'), hook_event_name: 'PreToolUse', tool_name: 'Read', tool_input: { command: 'rm x' } }));
-for (const a of ['hunter', 'proctor', 'fixer', 'other:arbiter']) add(`shell[bare ${a}]: rm`, 'readonly-shell-guard', base({ agent_type: a, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'rm -rf src' } }));
+for (const c of shellCmds) for (const a of ['magistrate', 'assayer']) add(`shell[${a}]: ${c.slice(0, 40)}`, 'readonly-shell-guard', base({ agent_type: A(a), hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: c } }));
+add('shell: Read tool ignored', 'readonly-shell-guard', base({ agent_type: A('magistrate'), hook_event_name: 'PreToolUse', tool_name: 'Read', tool_input: { command: 'rm x' } }));
+for (const a of ['tracker', 'trialmaster', 'smith', 'other:magistrate']) add(`shell[bare ${a}]: rm`, 'readonly-shell-guard', base({ agent_type: a, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'rm -rf src' } }));
 
 const pre = (tool, tool_input) => base({ hook_event_name: 'PreToolUse', tool_name: tool, tool_input });
 for (const c of ['git push --force origin main', 'git push -f', 'git push origin main', 'git reset --hard HEAD~1', 'git reset --soft HEAD~1', 'git clean -fd', 'git clean -n', 'git worktree remove x', 'orca worktree rm x', 'rm -rf build', 'rm -fr build', 'rm -r build', 'ls -la', ''])
@@ -107,21 +107,21 @@ nudge('skill missing', ups('second opinion'), OFF);
 
 // report-gate: SubagentStop status/verdict gate
 const stop = (agent, msg, over = {}) => ({ hook_event_name: 'SubagentStop', agent_type: agent, last_assistant_message: msg, ...over });
-for (const s of ['DONE', 'DONE_WITH_CONCERNS', 'BLOCKED', 'NEEDS_CONTEXT']) add(`gate: fixer ${s}`, 'report-gate', stop(A('fixer'), `<summary>x</summary>\n<status>${s}</status>`));
-add('gate: fixer spaced status', 'report-gate', stop(A('fixer'), '<status> \n DONE </status>'));
-for (const m of ['all done', '<status>MAYBE</status>', '', 'status: DONE']) add(`gate: fixer blocked "${m}"`, 'report-gate', stop(A('fixer'), m));
+for (const s of ['DONE', 'DONE_WITH_CONCERNS', 'BLOCKED', 'NEEDS_CONTEXT']) add(`gate: smith ${s}`, 'report-gate', stop(A('smith'), `<summary>x</summary>\n<status>${s}</status>`));
+add('gate: smith spaced status', 'report-gate', stop(A('smith'), '<status> \n DONE </status>'));
+for (const m of ['all done', '<status>MAYBE</status>', '', 'status: DONE']) add(`gate: smith blocked "${m}"`, 'report-gate', stop(A('smith'), m));
 for (const m of ['Verdict: PASS', 'FAIL: x', 'BLOCKED: env', 'looks fine', 'PASSING and FAILURE', 'bypass', 'PASS_X', 'caféPASS'])
-  add(`gate: validator "${m}"`, 'report-gate', stop(A('validator'), m));
-add('gate: stop_hook_active', 'report-gate', stop(A('fixer'), 'nope', { stop_hook_active: true }));
-add('gate: stop_hook_active false', 'report-gate', stop(A('fixer'), 'nope', { stop_hook_active: false }));
-add('gate: foreign agent', 'report-gate', stop('otherplug:fixer', 'nope'));
-add('gate: bare agent', 'report-gate', stop('fixer', 'nope'));
-add('gate: other plugin agent', 'report-gate', stop(A('explorer'), 'nope'));
+  add(`gate: assayer "${m}"`, 'report-gate', stop(A('assayer'), m));
+add('gate: stop_hook_active', 'report-gate', stop(A('smith'), 'nope', { stop_hook_active: true }));
+add('gate: stop_hook_active false', 'report-gate', stop(A('smith'), 'nope', { stop_hook_active: false }));
+add('gate: foreign agent', 'report-gate', stop('otherplug:smith', 'nope'));
+add('gate: bare agent', 'report-gate', stop('smith', 'nope'));
+add('gate: other plugin agent', 'report-gate', stop(A('ranger'), 'nope'));
 add('gate: no agent_type', 'report-gate', stop(undefined, 'nope'));
-add('gate: missing message', 'report-gate', stop(A('fixer'), undefined));
-add('gate: non-string message', 'report-gate', stop(A('fixer'), 42));
-add('gate: null message', 'report-gate', stop(A('validator'), null));
-add('gate: wrong event', 'report-gate', stop(A('fixer'), 'nope', { hook_event_name: 'Stop' }));
+add('gate: missing message', 'report-gate', stop(A('smith'), undefined));
+add('gate: non-string message', 'report-gate', stop(A('smith'), 42));
+add('gate: null message', 'report-gate', stop(A('assayer'), null));
+add('gate: wrong event', 'report-gate', stop(A('smith'), 'nope', { hook_event_name: 'Stop' }));
 
 // compact-plan: fixture tree with mtimes set explicitly so ordering is deterministic
 const cp = mkdtempSync(path.join(tmpdir(), 'parity-plan-'));

@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  An orchestrator and a team of specialist agents for Claude Code.<br>
+  An marshal and a team of specialist agents for Claude Code.<br>
   Plain markdown, JSON and small hook scripts: no build step, no <code>node_modules</code>.
 </p>
 
@@ -28,13 +28,13 @@ lil-slim is an add-on (a "plugin") for Claude Code, the AI coding assistant that
 
 **Why.** A single assistant that does everything tends to lose track on big tasks, guesses instead of checking, and spends expensive model time on cheap chores. Splitting the work gives each step a clear owner, lets cheap models do cheap work, and makes the lead check results instead of trusting them.
 
-**How.** You talk to the lead, called the orchestrator. For a small, clear change it just does it. For anything bigger it splits the work into pieces, hands each piece to the right helper, reads what they produce, fixes what is missing, and runs the final checks before telling you it is done. A few safety rules run in the background the whole time: they block dangerous commands, stop the assistant from writing passwords into files, and keep the review helpers from changing code.
+**How.** You talk to the lead, called the marshal. For a small, clear change it just does it. For anything bigger it splits the work into pieces, hands each piece to the right helper, reads what they produce, fixes what is missing, and runs the final checks before telling you it is done. A few safety rules run in the background the whole time: they block dangerous commands, stop the assistant from writing passwords into files, and keep the review helpers from changing code.
 
 It is a port of [oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-opencode-slim), an add-on for a different assistant (OpenCode), rebuilt for Claude Code.
 
 ## What you get
 
-- **19 agents** (helpers): the orchestrator, 6 core helpers, 5 reviewers that only read, 2 for documentation, 3 utilities and a 2-agent "council" for second opinions.
+- **19 agents** (helpers): the marshal, 6 core helpers, 5 reviewers that only read, 2 for documentation, 3 utilities and a 2-agent "conclave" for second opinions.
 - **7 skills** (reusable instructions), including `preset` to switch every helper's model at once and `council` for a multi-model vote.
 - **9 safety hooks** (rules that run automatically before and after each action).
 - **2 lookup services** with no API key: `context7` for up-to-date library docs and `gh_grep` for searching code on GitHub.
@@ -94,17 +94,17 @@ claude plugin install lil-slim@lil-slim-marketplace
 
 Inside a running session the same thing is `/plugin marketplace add Hytam-Tech/lil-slim`, then `/plugin install lil-slim@lil-slim-marketplace`. Restart Claude Code afterwards.
 
-Start a session with the orchestrator:
+Start a session with the marshal:
 
 ```bash
-claude --agent lil-slim:orchestrator
+claude --agent lil-slim:marshal
 ```
 
 Try it from a local checkout without installing:
 
 ```bash
 git clone https://github.com/Hytam-Tech/lil-slim
-claude --plugin-dir ./lil-slim --agent lil-slim:orchestrator
+claude --plugin-dir ./lil-slim --agent lil-slim:marshal
 ```
 
 Update later with `claude plugin marketplace update lil-slim-marketplace`, then restart.
@@ -129,20 +129,20 @@ Install and configure the lil-slim plugin for Claude Code (https://github.com/Hy
    instead of adding it again.
 
 3. Ask me these questions in one go, with the default marked, then wait:
-   a. Orchestrator as default agent? Options: every session (user settings,
+   a. Marshal as default agent? Options: every session (user settings,
       ~/.claude/settings.json), this project only (.claude/settings.json),
-      or no (I will run `claude --agent lil-slim:orchestrator` myself).
+      or no (I will run `claude --agent lil-slim:marshal` myself).
       Default: every session.
    b. Model preset? Options: balanced (default; sonnet for most agents, haiku
       for search and checks), cheap (haiku for most), max (opus almost
-      everywhere), mine (opus orchestrator, sonnet for the rest), or keep the
+      everywhere), mine (opus marshal, sonnet for the rest), or keep the
       shipped frontmatter.
    c. Keep the context7 and gh_grep MCP servers? They are remote services
       (mcp.context7.com, mcp.grep.app), so queries leave my machine.
       Default: keep.
 
 4. Apply my answers:
-   a. Merge {"agent": "lil-slim:orchestrator"} into the chosen settings file.
+   a. Merge {"agent": "lil-slim:marshal"} into the chosen settings file.
       Read it first, keep every existing key, write valid JSON, and show me the
       diff before saving.
    b. Find the installed plugin directory under
@@ -160,7 +160,7 @@ Install and configure the lil-slim plugin for Claude Code (https://github.com/Hy
    - Every agents/*.md in the plugin directory has the model and effort lines
      the preset should have set.
    Then tell me to restart Claude Code, and how to start: `claude` (if the
-   orchestrator is the default) or `claude --agent lil-slim:orchestrator`.
+   marshal is the default) or `claude --agent lil-slim:marshal`.
 
 Do not edit files inside the plugin directory except through preset.mjs.
 Do not touch other plugins or unrelated settings.
@@ -168,15 +168,15 @@ Do not touch other plugins or unrelated settings.
 
 ## Configure
 
-### Orchestrator as the default agent
+### Marshal as the default agent
 
 Make it the default for every session in `~/.claude/settings.json`, or for one project in `.claude/settings.json`:
 
 ```json
-{ "agent": "lil-slim:orchestrator" }
+{ "agent": "lil-slim:marshal" }
 ```
 
-Plain `claude` still works without it: the specialists stay available through Claude Code's own routing (their `description` fields), just without the orchestrator.
+Plain `claude` still works without it: the specialists stay available through Claude Code's own routing (their `description` fields), just without the marshal.
 
 ### Model tiers
 
@@ -186,10 +186,10 @@ To switch all of them at once, use the `preset` skill: ask "switch lil-slim to t
 
 | Preset | Idea |
 |---|---|
-| `cheap` | haiku for most agents; sonnet for oracle, designer and the orchestrator |
-| `balanced` | sonnet at medium effort; haiku for explorer, observer, validator; oracle at high |
-| `max` | opus at high effort almost everywhere; sonnet for explorer, observer, validator |
-| `mine` | opus:high orchestrator, sonnet:high for everything else |
+| `cheap` | haiku for most agents; sonnet for sage, artisan and the marshal |
+| `balanced` | sonnet at medium effort; haiku for ranger, scryer, assayer; sage at high |
+| `max` | opus at high effort almost everywhere; sonnet for ranger, scryer, assayer |
+| `mine` | opus:high marshal, sonnet:high for everything else |
 
 ```bash
 node <plugin-dir>/skills/preset/scripts/preset.mjs --list
@@ -211,7 +211,7 @@ Edit `skills/preset/presets.json` to change which agent gets which model. `"*"` 
 
 ## Everyday use
 
-Start Claude Code with the orchestrator (or just `claude` if you made it the default) and describe what you want in normal words. You do not need to name agents.
+Start Claude Code with the marshal (or just `claude` if you made it the default) and describe what you want in normal words. You do not need to name agents.
 
 | You want to | Say something like |
 |---|---|
@@ -224,53 +224,71 @@ Start Claude Code with the orchestrator (or just `claude` if you made it the def
 | Spend less | "Switch lil-slim to the cheap preset" |
 | Read an image or PDF | "What does the diagram in docs/arch.png say?" |
 
-You can also name a helper directly: "ask fixer to rename `getUser` to `fetchUser` everywhere". The orchestrator passes your words to it unchanged.
+You can also name a helper directly: "ask smith to rename `getUser` to `fetchUser` everywhere". The marshal passes your words to it unchanged.
 
 Tips:
 
-- Say what "done" means ("tests pass", "works on mobile"). The orchestrator checks for it before finishing.
+- Say what "done" means ("tests pass", "works on mobile"). The marshal checks for it before finishing.
 - Big jobs fan out to several agents and cost more. Cap a session with `claude --max-budget-usd 5`.
 - If it keeps patching the same problem, say "step back"; the `step-back` skill makes it rethink the approach.
 
 ## How a session runs
 
-1. **Plan.** The orchestrator decides whether the request is small and clear (do it directly) or needs lanes (independent pieces with their own scope).
+1. **Plan.** The marshal decides whether the request is small and clear (do it directly) or needs lanes (independent pieces with their own scope).
 2. **Delegate.** Each lane goes to one specialist with an explicit scope, file paths and who validates it. Independent lanes run in parallel; writers never share files.
-3. **Reconcile.** Agent summaries are treated as claims. The orchestrator reads the produced artifacts, checks for missing scope and out-of-scope extras, and sends repairs back to the same specialist.
+3. **Reconcile.** Agent summaries are treated as claims. The marshal reads the produced artifacts, checks for missing scope and out-of-scope extras, and sends repairs back to the same specialist.
 4. **Verify.** Final checks run once, after all writers finish, with real commands and exit statuses. Results made stale by later edits are re-run.
 
-Auditors (`arbiter`, `paladin`, `hunter`, `proctor`, `janitor`) run after the work when the risk calls for one, not on every change. `oracle` is an escalation for hard decisions or bugs that survived two fixes.
+Auditors (`magistrate`, `warden`, `tracker`, `trialmaster`, `sweeper`) run after the work when the risk calls for one, not on every change. `sage` is an escalation for hard decisions or bugs that survived two fixes.
 
 ## Agents
 
-All agents are called with the `lil-slim:` prefix, for example `lil-slim:fixer`.
+All agents are called with the `lil-slim:` prefix, for example `lil-slim:smith`.
+
+> **Renamed in 0.10.0.** Every agent has a new name. The old names no longer
+> resolve, so a saved prompt that says `lil-slim:fixer` will fail with an unknown
+> agent error; update it to `lil-slim:smith`. The `council` skill keeps its name;
+> only its two agents were renamed.
+>
+> | Old | New | | Old | New |
+> |---|---|---|---|---|
+> | `orchestrator` | `marshal` | | `janitor` | `sweeper` |
+> | `oracle` | `sage` | | `debugger` | `surgeon` |
+> | `explorer` | `ranger` | | `chronicler` | `loremaster` |
+> | `designer` | `artisan` | | `documenter` | `scribe` |
+> | `fixer` | `smith` | | `skeptic` | `heretic` |
+> | `observer` | `scryer` | | `fast-generic` | `apprentice` |
+> | `validator` | `assayer` | | `council` (agent) | `conclave` |
+> | `arbiter` | `magistrate` | | `councillor` | `elder` |
+> | `paladin` | `warden` | | `hunter` | `tracker` |
+> | `proctor` | `trialmaster` | | | |
 
 | Agent | Role | Writes code? |
 |---|---|---|
-| `orchestrator` | Plans, delegates, reconciles, verifies. Run it as the main agent. | yes |
+| `marshal` | Plans, delegates, reconciles, verifies. Run it as the main agent. | yes |
 | **Core** | | |
-| `explorer` | Codebase recon and external docs research | no |
-| `oracle` | Architecture, risk, hard debugging, review | no |
-| `designer` | UI/UX: layout, typography, color, motion, responsiveness | yes |
-| `fixer` | Bounded, well-specified implementation | yes |
-| `observer` | Images, screenshots, diagrams, PDFs | no |
-| `validator` | Tests, lint, typecheck, build; concise failure evidence | runs builds |
+| `ranger` | Codebase recon and external docs research | no |
+| `sage` | Architecture, risk, hard debugging, review | no |
+| `artisan` | UI/UX: layout, typography, color, motion, responsiveness | yes |
+| `smith` | Bounded, well-specified implementation | yes |
+| `scryer` | Images, screenshots, diagrams, PDFs | no |
+| `assayer` | Tests, lint, typecheck, build; concise failure evidence | runs builds |
 | **Auditors** (read-only) | | |
-| `arbiter` | Merge-readiness review against the plan | no |
-| `paladin` | Security at trust boundaries | no |
-| `hunter` | Error handling: swallowed failures, bad fallbacks | no |
-| `proctor` | Test sufficiency and regression risk | no |
-| `janitor` | Maintainability: duplication, dead paths, oversized modules | no |
+| `magistrate` | Merge-readiness review against the plan | no |
+| `warden` | Security at trust boundaries | no |
+| `tracker` | Error handling: swallowed failures, bad fallbacks | no |
+| `trialmaster` | Test sufficiency and regression risk | no |
+| `sweeper` | Maintainability: duplication, dead paths, oversized modules | no |
 | **Docs** | | |
-| `chronicler` | README, API reference, changelog rebuilt from source | yes (docs) |
-| `documenter` | Stale-doc upkeep: structure, links, references | yes (docs) |
+| `loremaster` | README, API reference, changelog rebuilt from source | yes (docs) |
+| `scribe` | Stale-doc upkeep: structure, links, references | yes (docs) |
 | **Utilities** | | |
-| `debugger` | Live debugging with breakpoints; needs a debugger MCP or CLI that this plugin does not ship | no |
-| `skeptic` | Stress-tests a proposal before implementation, go/no-go | no |
-| `fast-generic` | Routine shell work, commits, pushes, bounded checks | git only |
+| `surgeon` | Live debugging with breakpoints; needs a debugger MCP or CLI that this plugin does not ship | no |
+| `heretic` | Stress-tests a proposal before implementation, go/no-go | no |
+| `apprentice` | Routine shell work, commits, pushes, bounded checks | git only |
 | **Council** | | |
-| `councillor` | One independent seat, dispatched by the `council` skill | no |
-| `council` | Synthesizes seat answers into consensus plus dissent | no |
+| `elder` | One independent seat, dispatched by the `council` skill | no |
+| `conclave` | Synthesizes seat answers into consensus plus dissent | no |
 
 ## Skills
 
@@ -293,23 +311,23 @@ Call them as `lil-slim:<skill>` or just describe the task; Claude Code picks ski
 | `absolute-path-rescue` | PreToolUse Read/Grep/Glob | plugin agents | Fixes paths that point outside the project by mistake |
 | `search-path-guard` | PreToolUse Grep/Glob | plugin agents | Stops searches over huge or irrelevant trees |
 | `tool-loop-guard` | Pre/PostToolUse | plugin agents | Breaks repeated identical tool calls |
-| `readonly-shell-guard` | PreToolUse Bash | `arbiter`, `hunter`, `proctor` | Denies shell commands that write |
+| `readonly-shell-guard` | PreToolUse Bash | `magistrate`, `tracker`, `trialmaster` | Denies shell commands that write |
 | `guard-destructive` | PreToolUse Bash | every session | Blocks destructive commands such as `rm -rf /` |
 | `guard-secrets` | PreToolUse Write/Edit | every session | Blocks writing secrets into files |
 | `check-json` | PostToolUse | every session | Flags invalid JSON after an edit |
 | `council-nudge` | UserPromptSubmit | every session | One-line reminder that the `council` skill exists |
-| `report-gate` | SubagentStop | `fixer`, `validator` | Blocks once if the final report lacks the required status or verdict |
+| `report-gate` | SubagentStop | `smith`, `assayer` | Blocks once if the final report lacks the required status or verdict |
 | `compact-plan` | PreCompact | every session | Asks the compaction summary to keep open plan files by path |
 
 Each hook is one entry in `hooks/hooks.json` (command: `sh "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh" <script-name>`) plus one script in `hooks/scripts/`. Remove the entry to disable a hook. Scripts export a pure `decide(input, deps)` and run through `runHook` in `hooks/scripts/lib/hook-io.mjs`, which exits 0 silently on any error, so a hook bug never blocks your work.
 
-The path and loop guards act only for agents defined in this plugin; plain `claude` sessions and other plugins' agents are untouched. `readonly-shell-guard` matches `arbiter`, `hunter` and `proctor` by name, bare or `lil-slim:`-prefixed, so it covers both the plugin agents and any user-scope copies. Loop-guard state lives in `${CLAUDE_PLUGIN_DATA}` and is capped at 64 small files.
+The path and loop guards act only for agents defined in this plugin; plain `claude` sessions and other plugins' agents are untouched. `readonly-shell-guard` matches `magistrate`, `tracker` and `trialmaster` by name, bare or `lil-slim:`-prefixed, so it covers both the plugin agents and any user-scope copies. Loop-guard state lives in `${CLAUDE_PLUGIN_DATA}` and is capped at 64 small files.
 
 `council-nudge` matches consensus keywords in the prompt (`council`, `consensus`, `second opinion`, `roundtable`, `multi-model`, `panel`, `deliberate`, plus Indonesian `konsensus`, `pendapat kedua`, `dewan`). Code blocks, inline code and slash-command prompts are ignored. It fires at most once per session (marker `lil-slim-council-<session_id>` in the OS temp dir) and stays silent unless the `council` skill is present: plugin `skills/council/` (always, since 0.9.0) or `~/.claude/skills/council/` (`$CLAUDE_CONFIG_DIR` if set).
 
 ## Council
 
-No setup. Ask the orchestrator to "convene the council" on a decision. The `council` skill dispatches three `lil-slim:councillor` seats in parallel (opus, sonnet, haiku), then one `lil-slim:council` synthesizer, and returns a report with the consensus level and dissent. It costs one call per seat plus one for synthesis (about $0.30 in our test, more with real code), so keep it for decisions that deserve it.
+No setup. Ask the marshal to "convene the council" on a decision. The `council` skill dispatches three `lil-slim:elder` seats in parallel (opus, sonnet, haiku), then one `lil-slim:conclave` synthesizer, and returns a report with the consensus level and dissent. It costs one call per seat plus one for synthesis (about $0.30 in our test, more with real code), so keep it for decisions that deserve it.
 
 ## Extras
 
@@ -340,7 +358,7 @@ Prompt body. Do not dispatch other agents.
 - `name` must equal the filename and contain no `:`.
 - `skills:` preloads the full skill text into that agent (max 32). Use the prefixed form `lil-slim:<skill>`; a bare name does not resolve to this plugin's skill.
 - Guard hooks automatically cover any agent that has a file in `agents/`.
-- To let the orchestrator route to it, add one line to the `<Agents>` block in `agents/orchestrator.md`.
+- To let the marshal route to it, add one line to the `<Agents>` block in `agents/marshal.md`.
 - The `preset` skill covers it through the `"*"` entry.
 
 ### Add a hook
@@ -349,7 +367,7 @@ Add one script to `hooks/scripts/` that exports `decide(input, deps)` and calls 
 
 ## Safety notes
 
-- **Read-only is enforced, not just requested.** `arbiter`, `hunter` and `proctor` keep `Bash` so they can inspect the repo and run tests; `readonly-shell-guard` denies shell commands that write: `rm`, `mv`, redirects to files, `git commit/checkout/reset/stash/push`, `sed -i`, package installs, and inline `node -e`/`python -c` that write files. Writes under the OS temp directory are allowed. It is a seatbelt against accidents, not a sandbox: a script file you ask it to run, or a command it cannot parse, is not inspected. `validator` is deliberately not restricted because builds and tests write artifacts.
+- **Read-only is enforced, not just requested.** `magistrate`, `tracker` and `trialmaster` keep `Bash` so they can inspect the repo and run tests; `readonly-shell-guard` denies shell commands that write: `rm`, `mv`, redirects to files, `git commit/checkout/reset/stash/push`, `sed -i`, package installs, and inline `node -e`/`python -c` that write files. Writes under the OS temp directory are allowed. It is a seatbelt against accidents, not a sandbox: a script file you ask it to run, or a command it cannot parse, is not inspected. `assayer` is deliberately not restricted because builds and tests write artifacts.
 - **Permissions:** most testing used `--dangerously-skip-permissions`. One headless run in the default permission mode showed the same hook decisions. Interactive approval prompts, and how the path-rescue hook interacts with your `ask` rules, have not been exercised.
 - **Cost:** one large ticket that fans out to many agents cost roughly $12-17 in testing. Use `--max-budget-usd` to cap a session, and a cheaper preset for routine work.
 
@@ -370,7 +388,7 @@ Measured on one Windows machine (30 runs each): about 59 ms per hook call throug
 
 Since 0.7.0 this is not wired: `using-lil-slim` lives in `extras/skills/` and `skill-bootstrap` is not in `hooks/hooks.json`. To restore it, move the skill back to `skills/` and add a `SessionStart` entry for `run.sh skill-bootstrap`. The text below describes how it behaved when active.
 
-At session start a hook injects the `lil-slim:using-lil-slim` skill, the same way the original superpowers plugin does: it tells the model to check for a matching skill before any response, and it maps each skill to the lil-slim agent that does the work (brainstorming to `oracle` and `designer`, plan execution to `fixer`, `arbiter` and `validator`, debugging to `explorer` and `debugger`, and so on). It applies to the orchestrator and to a plain session; subagents are left alone. The text comes from `skills/using-lil-slim/SKILL.md`, so editing that file changes it.
+At session start a hook injects the `lil-slim:using-lil-slim` skill, the same way the original superpowers plugin does: it tells the model to check for a matching skill before any response, and it maps each skill to the lil-slim agent that does the work (brainstorming to `sage` and `artisan`, plan execution to `smith`, `magistrate` and `assayer`, debugging to `ranger` and `surgeon`, and so on). It applies to the marshal and to a plain session; subagents are left alone. The text comes from `skills/using-lil-slim/SKILL.md`, so editing that file changes it.
 
 - **Turn it off:** set `LIL_SLIM_SKILLS=off`. Skills stay available to call by name.
 - **With superpowers installed:** both plugins would inject a mandatory skill-first rule, so use one. Disable superpowers (`/plugin disable superpowers@claude-plugins-official`) or turn this off. The workflow skills here are adapted copies and do not need superpowers.
@@ -413,7 +431,7 @@ Multi-phase work (`subagent-driven-development`) and `worktrees` keep their stat
 
 ## Overlap with other plugins
 
-The `explorer`, `oracle` and `fixer` agents and the `worktrees` skill overlap with Claude Code built-ins and plugins such as superpowers and caveman. Names are namespaced, so nothing collides, but routing by `description` may pick another plugin's agent; the orchestrator always uses the prefixed names. Hooks from other plugins (for example superpowers' skill-first SessionStart) still run in orchestrator sessions; if they fight the orchestrator's "act directly when small" rule, disable them for that session.
+The `ranger`, `sage` and `smith` agents and the `worktrees` skill overlap with Claude Code built-ins and plugins such as superpowers and caveman. Names are namespaced, so nothing collides, but routing by `description` may pick another plugin's agent; the marshal always uses the prefixed names. Hooks from other plugins (for example superpowers' skill-first SessionStart) still run in marshal sessions; if they fight the marshal's "act directly when small" rule, disable them for that session.
 
 Skipped from the OpenCode original: `reflect`, `codemap`, `clonedeps`, the config skill, `apply_patch`, cache hooks, TUI and multiplexer. See `docs/decisions.md`.
 
@@ -421,12 +439,12 @@ Skipped from the OpenCode original: `reflect`, `codemap`, `clonedeps`, the confi
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `lil-slim:orchestrator` not found | plugin not installed or not enabled, or no restart | `claude plugin list`, enable it, restart |
+| `lil-slim:marshal` not found | plugin not installed or not enabled, or no restart | `claude plugin list`, enable it, restart |
 | SessionStart says the guard hooks are inactive | no binary for this platform and no Node 18+ | install Node.js 18+, or ignore: agents and skills still work |
 | Preset "did not change anything" | the plugin cache was replaced by an update, or Claude Code was not restarted | re-run `preset.mjs` against the installed plugin dir, then restart |
-| A stale bare-name agent (`arbiter`, `council`, ...) shows up next to `lil-slim:` ones | old copies in `~/.claude/agents/` from before 0.9.0 | delete those copies |
-| Hooks seem to fire twice or fight the orchestrator | another plugin's hooks (for example superpowers) | disable the other plugin for orchestrator sessions |
-| A read-only auditor cannot run a command | `readonly-shell-guard` saw a write | expected; have `validator` or `fixer` run it |
+| A stale bare-name agent (`magistrate`, `conclave`, ...) shows up next to `lil-slim:` ones | old copies in `~/.claude/agents/` from before 0.9.0 | delete those copies |
+| Hooks seem to fire twice or fight the marshal | another plugin's hooks (for example superpowers) | disable the other plugin for marshal sessions |
+| A read-only auditor cannot run a command | `readonly-shell-guard` saw a write | expected; have `assayer` or `smith` run it |
 
 ## Privacy
 
@@ -440,7 +458,7 @@ Issues and pull requests are welcome at [Hytam-Tech/lil-slim](https://github.com
 
 1. Fork and clone the repo, then create a branch.
 2. Make the change. To add an agent, skill or hook, see [Extend it](#extend-it).
-3. Try it in a real session: `claude --plugin-dir . --agent lil-slim:orchestrator`.
+3. Try it in a real session: `claude --plugin-dir . --agent lil-slim:marshal`.
 4. Run the checks:
 
    ```bash
@@ -464,4 +482,4 @@ test/            node --test suite
 
 ## License
 
-MIT. Adapted from [oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-opencode-slim) (MIT). The audit, docs, validator, debugger and council agents and the `council` skill come from [slim-claude](https://github.com/aw4e/slim-claude) (MIT) and its upstream authors; see `LICENSE` and `THIRD_PARTY_NOTICES.md`.
+MIT. Adapted from [oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-opencode-slim) (MIT). The audit, docs, assayer, debugger and council agents and the `conclave` skill come from [slim-claude](https://github.com/aw4e/slim-claude) (MIT) and its upstream authors; see `LICENSE` and `THIRD_PARTY_NOTICES.md`.
