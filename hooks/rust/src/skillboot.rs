@@ -42,7 +42,7 @@ pub fn decide_in(input: &Value, root: &Path, switch: Option<String>) -> Option<V
     if str_of(input, "hook_event_name") != "SessionStart" {
         return None;
     }
-    if input.get("agent_type").is_some() && agent_name(input).as_deref() != Some("orchestrator") {
+    if input.get("agent_type").is_some() && agent_name(input).as_deref() != Some("marshal") {
         return None;
     }
     if is_off(switch) {
@@ -78,7 +78,7 @@ mod tests {
     #[test]
     fn injects_for_orchestrator_and_plain_sessions() {
         let d = tree(Some("---\nname: x\ndescription: y\n---\nBODY LINE\n"));
-        let a = decide_in(&start(Some("lil-slim:orchestrator")), &d, None).unwrap();
+        let a = decide_in(&start(Some("lil-slim:marshal")), &d, None).unwrap();
         let text = a["hookSpecificOutput"]["additionalContext"].as_str().unwrap();
         assert!(text.starts_with("<EXTREMELY_IMPORTANT>\nYou have lil-slim skills."));
         assert!(text.contains("BODY LINE") && !text.contains("name: x"));
@@ -89,7 +89,7 @@ mod tests {
     #[test]
     fn nothing_for_others_or_when_off() {
         let d = tree(Some("---\nname: x\n---\nB\n"));
-        for a in ["lil-slim:explorer", "other:orchestrator", "orchestrator"] {
+        for a in ["lil-slim:ranger", "other:marshal", "marshal"] {
             assert!(decide_in(&start(Some(a)), &d, None).is_none(), "{a}");
         }
         assert!(decide_in(&json!({"hook_event_name": "PreToolUse"}), &d, None).is_none());

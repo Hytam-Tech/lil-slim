@@ -1,4 +1,4 @@
-// Usage: node eval/run.mjs --agent arbiter --prompt <file> [--runs 3] [--label baseline] [--model sonnet] [--effort high]
+// Usage: node eval/run.mjs --agent magistrate --prompt <file> [--runs 3] [--label baseline] [--model sonnet] [--effort high]
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -12,8 +12,8 @@ const a = Object.fromEntries(process.argv.slice(2).reduce((acc, v, i, arr) => {
 }, []));
 const agent = a.agent, label = a.label || 'baseline', runs = +(a.runs || 3);
 const model = a.model || 'sonnet', effort = a.effort || 'high';
-if (!['arbiter', 'hunter', 'proctor'].includes(agent) || !a.prompt) {
-  console.error('need --agent arbiter|hunter|proctor --prompt <file>'); process.exit(2);
+if (!['magistrate', 'tracker', 'trialmaster'].includes(agent) || !a.prompt) {
+  console.error('need --agent magistrate|tracker|trialmaster --prompt <file>'); process.exit(2);
 }
 const prompt = resolve(a.prompt);
 if (!existsSync(prompt)) { console.error('no prompt file', prompt); process.exit(2); }

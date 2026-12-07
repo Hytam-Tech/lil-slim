@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const AGENTS = ['arbiter', 'hunter', 'proctor'];
+const AGENTS = ['magistrate', 'tracker', 'trialmaster'];
 const argv = process.argv.slice(2);
 const flag = (f) => argv.indexOf(f);
 const expected = (ag) => JSON.parse(readFileSync(join(here, 'fixtures', ag, 'expected.json'), 'utf8'));

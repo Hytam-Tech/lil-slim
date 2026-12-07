@@ -40,7 +40,8 @@ The `arbiter`, `chronicler`, `council`, `councillor`, `debugger`, `documenter`, 
 `janitor`, `paladin`, `proctor` and `validator` agents and the `council` skill were taken from
 https://github.com/aw4e/slim-claude (MIT, Copyright (c) 2026 aw4e), with prompts adapted only for
 namespacing and removal of an optional third-party shell hint. That project adapted them from the
-sources below.
+sources below. In 0.10.0 lil-slim renamed them `magistrate`, `loremaster`, `conclave`, `elder`,
+`surgeon`, `scribe`, `tracker`, `sweeper`, `warden`, `trialmaster` and `assayer`.
 
 ```text
 MIT License

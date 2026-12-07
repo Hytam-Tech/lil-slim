@@ -4,7 +4,7 @@ set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT="${EVAL_FIXTURE_ROOT:-${TMPDIR:-/tmp}/lil-eval}"
 rm -rf "$ROOT"
-for a in arbiter hunter proctor; do
+for a in magistrate tracker trialmaster; do
   d="$ROOT/$a"; mkdir -p "$d"
   git -C "$d" init -q
   git -C "$d" config user.email eval@example.com

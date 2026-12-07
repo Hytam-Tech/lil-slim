@@ -76,16 +76,16 @@ test('multi-phase work and worktrees use the plugin-owned .lil-slim/ state direc
   assert.doesNotMatch(wt, /\.claude\/worktrees/);
 });
 
-test('worktrees skill speaks to Claude Code, not an OpenCode "Orchestrator" role name', () => {
+test('worktrees skill speaks to Claude Code, not an OpenCode "Marshal" role name', () => {
   const wt = readFileSync(path.join(skillsDir, 'worktrees', 'SKILL.md'), 'utf8');
   assert.doesNotMatch(wt, /OMO|omos/);
-  assert.match(wt, /lil-slim:orchestrator/);
+  assert.match(wt, /lil-slim:marshal/);
 });
 
-test('council skill dispatches councillor seats then the council synthesizer by plugin-prefixed name', () => {
+test('council skill dispatches elder seats then the council synthesizer by plugin-prefixed name', () => {
   const c = readFileSync(path.join(skillsDir, 'council', 'SKILL.md'), 'utf8');
-  assert.match(c, /`lil-slim:councillor`/);
-  assert.match(c, /`lil-slim:council`/);
+  assert.match(c, /`lil-slim:elder`/);
+  assert.match(c, /`lil-slim:conclave`/);
   assert.doesNotMatch(c, /slim-claude/);
   assert.match(c, /parallel/i);
   assert.match(c, /## Council Response/);

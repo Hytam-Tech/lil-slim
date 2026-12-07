@@ -6,7 +6,7 @@ import { denyOutput, isMain, runHook } from './lib/hook-io.mjs';
 // Read-only auditors that keep Bash only to inspect the repo and run tests.
 // This is a seatbelt against accidents, not a sandbox: an unknown command or
 // a script file run through `node x.js` cannot be inspected and is allowed.
-export const READONLY_SHELL_AGENTS = new Set(['arbiter', 'hunter', 'proctor']);
+export const READONLY_SHELL_AGENTS = new Set(['magistrate', 'tracker', 'trialmaster']);
 
 const GIT_READ = new Set([
   'status', 'diff', 'log', 'show', 'rev-parse', 'ls-files', 'blame', 'grep',

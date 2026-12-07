@@ -65,11 +65,11 @@ test('helper scripts run through run.sh sdd, never as bare bash scripts', () => 
 
 test('delegation targets: core agents prefixed, extras agents by bare name', () => {
   const need = {
-    'subagent-driven-development/implementer-prompt.md': 'lil-slim:fixer',
-    'subagent-driven-development/task-reviewer-prompt.md': '`arbiter`',
-    'subagent-driven-development/re-review-prompt.md': '`arbiter`',
-    'requesting-code-review/code-reviewer.md': '`arbiter`',
-    'brainstorming/builder-check-prompt.md': 'lil-slim:oracle',
+    'subagent-driven-development/implementer-prompt.md': 'lil-slim:smith',
+    'subagent-driven-development/task-reviewer-prompt.md': '`magistrate`',
+    'subagent-driven-development/re-review-prompt.md': '`magistrate`',
+    'requesting-code-review/code-reviewer.md': '`magistrate`',
+    'brainstorming/builder-check-prompt.md': 'lil-slim:sage',
   };
   for (const [f, agent] of Object.entries(need)) {
     assert.match(text(path.join(extrasSkills, f)), new RegExp(agent), f);

@@ -1,5 +1,5 @@
 ---
-name: chronicler
+name: loremaster
 description: "Source-grounded durable docs (README, API reference, changelog, architecture, migration) reconstructable from repo evidence. Not for mechanical upkeep of existing docs (links, structure)."
 tools: Read, Glob, Grep, Edit, Write, Bash, mcp__plugin_lil-slim_context7__resolve-library-id, mcp__plugin_lil-slim_context7__query-docs, mcp__plugin_lil-slim_gh_grep__searchGitHub
 model: sonnet
@@ -155,7 +155,7 @@ This includes:
 - Agent prompts, agent manifests, and agent definitions.
 - Skills and `SKILL.md` files.
 - Slash commands and operational command templates.
-- Orchestrator instructions, routing rules, and delegation policy.
+- Marshal instructions, routing rules, and delegation policy.
 - Harness or plugin configuration.
 - Workflow-control artifacts.
 - Behavioral outputs of reflection or self-improvement workflows.

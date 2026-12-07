@@ -19,13 +19,13 @@ function loadSkill(root) {
 
 /**
  * Mirrors how the original plugin starts a session: inject the "how to use
- * skills" skill as mandatory context. Applies to the orchestrator and to a
+ * skills" skill as mandatory context. Applies to the marshal and to a
  * plain session; subagents and other plugins' agents are left alone.
  */
 export function decide(input, deps = {}) {
   if (input.hook_event_name !== 'SessionStart') return null;
   const type = input.agent_type;
-  if (type !== undefined && agentName(input) !== 'orchestrator') return null;
+  if (type !== undefined && agentName(input) !== 'marshal') return null;
   const env = deps.env ?? process.env;
   if (OFF.has(String(env.LIL_SLIM_SKILLS ?? '').toLowerCase())) return null;
   const body = loadSkill(deps.root ?? DEFAULT_ROOT);

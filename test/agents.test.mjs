@@ -42,11 +42,11 @@ const coreAgents = load(agentsDir);
 const extraAgents = load(extrasDir);
 const agents = { ...coreAgents, ...extraAgents };
 
-const CORE = ['designer', 'explorer', 'fixer', 'observer', 'oracle', 'orchestrator', 'validator'];
-const AUDIT = ['arbiter', 'hunter', 'janitor', 'paladin', 'proctor'];
-const DOCS = ['chronicler', 'documenter'];
-const UTIL = ['debugger', 'fast-generic', 'skeptic'];
-const COUNCIL = ['council', 'councillor'];
+const CORE = ['artisan', 'ranger', 'smith', 'scryer', 'sage', 'marshal', 'assayer'];
+const AUDIT = ['magistrate', 'tracker', 'sweeper', 'warden', 'trialmaster'];
+const DOCS = ['loremaster', 'scribe'];
+const UTIL = ['surgeon', 'apprentice', 'heretic'];
+const COUNCIL = ['conclave', 'elder'];
 const EXTRAS = [...AUDIT, ...DOCS, ...UTIL, ...COUNCIL].sort();
 const ALL = [...CORE, ...EXTRAS].sort();
 
@@ -69,8 +69,8 @@ test('extras/agents/ still holds the twelve promoted agents', () => {
   assert.equal(EXTRAS.length, 12);
 });
 
-test('leaf agents cannot use the Agent tool (oracle/designer may only reach observer)', () => {
-  const mayDispatch = new Set(['orchestrator', 'oracle', 'designer']);
+test('leaf agents cannot use the Agent tool (sage/artisan may only reach scryer)', () => {
+  const mayDispatch = new Set(['marshal', 'sage', 'artisan']);
   for (const n of ALL.filter((x) => !mayDispatch.has(x))) {
     const { fm } = agents[n];
     const allow = fm.tools === undefined ? null : String(fm.tools);
@@ -78,13 +78,13 @@ test('leaf agents cannot use the Agent tool (oracle/designer may only reach obse
     const blocked = allow !== null ? !/\bAgent\b/.test(allow) : /\bAgent\b/.test(deny);
     assert.ok(blocked, `${n} can dispatch`);
   }
-  for (const n of ['explorer', 'oracle', 'designer', 'fixer', 'observer']) {
+  for (const n of ['ranger', 'sage', 'artisan', 'smith', 'scryer']) {
     assert.match(agents[n].body, /do not (dispatch|spawn)/i, n);
   }
 });
 
 test('audit and council agents cannot edit files', () => {
-  for (const n of [...AUDIT, 'council', 'councillor', 'debugger', 'validator']) {
+  for (const n of [...AUDIT, 'conclave', 'elder', 'surgeon', 'assayer']) {
     const { fm } = agents[n];
     const allow = fm.tools === undefined ? null : String(fm.tools);
     if (allow !== null) {
@@ -97,15 +97,15 @@ test('audit and council agents cannot edit files', () => {
   for (const n of DOCS) assert.match(String(agents[n].fm.tools), /Write/, n);
 });
 
-test('orchestrator routes to every dispatchable agent with a Don\'t clause', () => {
-  const b = agents.orchestrator.body;
+test('marshal routes to every dispatchable agent with a Don\'t clause', () => {
+  const b = agents.marshal.body;
   const routed = ALL.filter(
-    (x) => !['orchestrator', 'councillor', 'council', 'skeptic', 'fast-generic'].includes(x),
+    (x) => !['marshal', 'elder', 'conclave', 'heretic', 'apprentice'].includes(x),
   );
   for (const n of routed) {
-    // designer's upstream line is a rule ("Never do UI/design work yourself"),
+    // artisan's upstream line is a rule ("Never do UI/design work yourself"),
     // not a Delegate/Don't pair
-    const clause = n === 'designer' ? /Never do UI/ : /(Don't|Delegate)/;
+    const clause = n === 'artisan' ? /Never do UI/ : /(Don't|Delegate)/;
     const tag = `lil-slim:${n}`;
     const line = b.split('\n').find((l) => l.startsWith(`\`${tag}\``));
     assert.ok(line, `${n}: no routing line`);
@@ -137,11 +137,11 @@ test('no OpenCode-only vocabulary in any agent', () => {
 });
 
 test('read-only agents cannot write', () => {
-  for (const n of ['explorer', 'oracle']) {
+  for (const n of ['ranger', 'sage']) {
     const d = agents[n].fm.disallowedTools;
     assert.ok(String(d).includes('Edit') && String(d).includes('Write'), n);
   }
-  assert.equal(agents.observer.fm.tools, 'Read');
+  assert.equal(agents.scryer.fm.tools, 'Read');
 });
 
 test('core agent model/effort frontmatter is valid (values are rewritten by the preset hook)', () => {
@@ -162,9 +162,9 @@ test('preset tiers: every entry is valid, balanced and mine keep their intent', 
       assert.ok(E.includes(v.effort), `${p}.${a} effort`);
     }
   }
-  assert.deepEqual(presets.balanced.explorer, { model: 'haiku', effort: 'low' });
-  assert.deepEqual(presets.balanced.oracle, { model: 'sonnet', effort: 'high' });
-  assert.deepEqual(presets.mine.orchestrator, { model: 'opus', effort: 'high' });
+  assert.deepEqual(presets.balanced.ranger, { model: 'haiku', effort: 'low' });
+  assert.deepEqual(presets.balanced.sage, { model: 'sonnet', effort: 'high' });
+  assert.deepEqual(presets.mine.marshal, { model: 'opus', effort: 'high' });
 });
 
 test('every preloaded skill exists', () => {
@@ -180,16 +180,16 @@ test('every preloaded skill exists', () => {
   }
 });
 
-test('orchestrator delegates by prefixed name and specialists do not dispatch', () => {
-  assert.match(agents.orchestrator.body, /lil-slim:explorer/);
-  assert.match(agents.orchestrator.body, /lil-slim:fixer/);
-  for (const n of ['explorer', 'oracle', 'designer', 'fixer', 'observer']) {
+test('marshal delegates by prefixed name and specialists do not dispatch', () => {
+  assert.match(agents.marshal.body, /lil-slim:ranger/);
+  assert.match(agents.marshal.body, /lil-slim:smith/);
+  for (const n of ['ranger', 'sage', 'artisan', 'smith', 'scryer']) {
     assert.match(agents[n].body, /do not (dispatch|spawn)/i, n);
   }
 });
 
 test('leaf specialists cannot use the Agent tool', () => {
-  for (const n of ['explorer', 'fixer']) {
+  for (const n of ['ranger', 'smith']) {
     const d = agents[n].fm.disallowedTools;
     assert.ok(String(d ?? '').includes('Agent'), n);
   }
@@ -201,8 +201,8 @@ test('.mcp.json declares context7 and gh_grep', () => {
   assert.ok(j.mcpServers.gh_grep.url.includes('grep.app'));
 });
 
-test('orchestrator keeps per-agent delegate/do-not routing criteria', () => {
-  const b = agents.orchestrator.body;
+test('marshal keeps per-agent delegate/do-not routing criteria', () => {
+  const b = agents.marshal.body;
   assert.match(b, /Never do UI\/design work yourself/);
   assert.match(b, /Don't:[^\n]*small/);
   assert.match(b, /escalation, not a default/);
@@ -210,7 +210,7 @@ test('orchestrator keeps per-agent delegate/do-not routing criteria', () => {
 });
 
 test('read-only agents have no shell tools', () => {
-  for (const n of ['explorer', 'oracle']) {
+  for (const n of ['ranger', 'sage']) {
     const d = String(agents[n].fm.disallowedTools);
     for (const t of ['Bash', 'PowerShell', 'Monitor']) {
       assert.ok(d.includes(t), `${n} allows ${t}`);
@@ -218,8 +218,8 @@ test('read-only agents have no shell tools', () => {
   }
 });
 
-test('orchestrator carries the basics the default prompt would have', () => {
-  const b = agents.orchestrator.body;
+test('marshal carries the basics the default prompt would have', () => {
+  const b = agents.marshal.body;
   assert.match(b, /prefer dedicated file\/search tools over shell/i);
   assert.match(b, /authorized security testing/i);
   assert.match(b, /Reference code as `?file_path:line_number/);
@@ -232,8 +232,8 @@ test('every extras agent declares its model tier explicitly', () => {
 });
 
 test('extras model tiers: council on opus, the rest on sonnet or haiku', () => {
-  assert.equal(extraAgents.council.fm.model, 'opus');
-  for (const n of Object.keys(extraAgents).filter((x) => x !== 'council')) {
+  assert.equal(extraAgents.conclave.fm.model, 'opus');
+  for (const n of Object.keys(extraAgents).filter((x) => x !== 'conclave')) {
     assert.ok(['sonnet', 'haiku'].includes(extraAgents[n].fm.model), n);
   }
 });
@@ -246,8 +246,8 @@ test('README documents the model tiers and the user-level agent default', () => 
   assert.match(r, /`preset` skill/);
 });
 
-test('skeptic challenges proposals and stays read-only', () => {
-  const { fm, body } = extraAgents.skeptic;
+test('heretic challenges proposals and stays read-only', () => {
+  const { fm, body } = extraAgents.heretic;
   assert.equal(fm.model, 'sonnet');
   assert.equal(fm.tools, 'Read, Glob, Grep');
   assert.match(body, /steel-man/i);
@@ -256,8 +256,8 @@ test('skeptic challenges proposals and stays read-only', () => {
   assert.match(body, /do not dispatch other agents/i);
 });
 
-test('fast-generic runs commands and may commit, but never rewrites history', () => {
-  const { fm, body } = extraAgents['fast-generic'];
+test('apprentice runs commands and may commit, but never rewrites history', () => {
+  const { fm, body } = extraAgents['apprentice'];
   assert.equal(fm.model, 'sonnet');
   assert.equal(fm.tools, 'Read, Glob, Grep, Bash');
   assert.match(body, /PASS, FAIL, or BLOCKED/);
@@ -265,10 +265,10 @@ test('fast-generic runs commands and may commit, but never rewrites history', ()
   assert.match(body, /do not dispatch other agents/i);
 });
 
-test('fast-generic is not in the read-only shell guard, so it can commit', async () => {
+test('apprentice is not in the read-only shell guard, so it can commit', async () => {
   const { READONLY_SHELL_AGENTS } = await import('../hooks/scripts/readonly-shell-guard.mjs');
-  assert.ok(!READONLY_SHELL_AGENTS.has('fast-generic'));
-  assert.ok(!READONLY_SHELL_AGENTS.has('skeptic'), 'skeptic has no Bash, so the guard is irrelevant');
+  assert.ok(!READONLY_SHELL_AGENTS.has('apprentice'));
+  assert.ok(!READONLY_SHELL_AGENTS.has('heretic'), 'heretic has no Bash, so the guard is irrelevant');
 });
 
 test('third-party notices credit both new agents and their authors', () => {
@@ -280,7 +280,7 @@ test('third-party notices credit both new agents and their authors', () => {
 });
 
 test('every agent that can commit is told not to add a Claude Code co-author', () => {
-  const guard = new Set(['arbiter', 'hunter', 'proctor']);
+  const guard = new Set(['magistrate', 'tracker', 'trialmaster']);
   const committers = Object.entries(agents).filter(([n, { fm }]) => {
     if (guard.has(n)) return false;
     const allow = fm.tools === undefined ? null : String(fm.tools);
@@ -288,8 +288,8 @@ test('every agent that can commit is told not to add a Claude Code co-author', (
     return allow !== null ? /\bBash\b/.test(allow) : !/\bBash\b/.test(deny);
   });
   assert.ok(committers.length >= 5, 'expected several agents with Bash');
-  // fast-generic commits as its job, so it carries the rule itself; the others
+  // apprentice commits as its job, so it carries the rule itself; the others
   // inherit it from the session skill, which this suite checks separately.
-  assert.match(extraAgents['fast-generic'].body, /Co-Authored-By/i);
-  assert.match(extraAgents['fast-generic'].body, /do not add|never add|omit/i);
+  assert.match(extraAgents['apprentice'].body, /Co-Authored-By/i);
+  assert.match(extraAgents['apprentice'].body, /do not add|never add|omit/i);
 });

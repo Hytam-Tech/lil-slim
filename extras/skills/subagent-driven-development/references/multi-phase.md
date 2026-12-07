@@ -51,10 +51,10 @@ context. Value productivity: a working whole picture beats a perfect corner.
 - Split the pass into a few coherent lanes (about four or fewer) with
   disjoint write scopes. Agree the interfaces between lanes before dispatching
   them — only as firmly as this pass needs; expect them to move later.
-- Plan lil-slim:designer and lil-slim:fixer as separate lanes from the start: lil-slim:designer owns
-  visuals; lil-slim:fixer owns wiring, types, and tests.
+- Plan lil-slim:artisan and lil-slim:smith as separate lanes from the start: lil-slim:artisan owns
+  visuals; lil-slim:smith owns wiring, types, and tests.
 - If the pass has lanes that touch persistent state, money, concurrency,
-  crash recovery, or destructive operations, get one short lil-slim:oracle design
+  crash recovery, or destructive operations, get one short lil-slim:sage design
   review of the pass plan covering all of them before dispatch. Design flaws
   are cheap to fix before implementation.
 - Record the pass plan in the progress file; give the user a compact version.
@@ -79,7 +79,7 @@ context. Value productivity: a working whole picture beats a perfect corner.
 At the end of each pass:
 
 1. Run the broad validation once on the reconciled state.
-2. Request one lil-slim:oracle gate scoped to this pass: is the whole picture right at
+2. Request one lil-slim:sage gate scoped to this pass: is the whole picture right at
    this fidelity? Findings that belong to a later pass go to the known-issues
    list, not into a fix loop. Fix blockers in one bounded pass; at most two
    re-reviews, each only for materially changed risks. State the attempt in

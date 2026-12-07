@@ -1,17 +1,17 @@
 import { agentName, isMain, runHook } from './lib/hook-io.mjs';
 
 const REQUIRED = {
-  fixer: {
+  smith: {
     re: /<status>\s*(DONE|DONE_WITH_CONCERNS|BLOCKED|NEEDS_CONTEXT)\s*<\/status>/,
     missing: 'a <status> line (DONE, DONE_WITH_CONCERNS, BLOCKED or NEEDS_CONTEXT)',
   },
-  validator: {
+  assayer: {
     re: /\b(PASS|FAIL|BLOCKED)\b/,
     missing: 'a PASS, FAIL or BLOCKED verdict',
   },
 };
 
-/** Block a fixer/validator once when its final report lacks the mandated status. */
+/** Block a smith/assayer once when its final report lacks the mandated status. */
 export function decide(input) {
   if (input.hook_event_name !== 'SubagentStop') return null;
   if (input.stop_hook_active === true) return null;

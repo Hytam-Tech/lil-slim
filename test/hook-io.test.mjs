@@ -30,11 +30,11 @@ test('parseInput returns the object for a JSON object', () => {
 
 test('agentName requires the plugin prefix and rejects non-strings', () => {
   assert.equal(
-    agentName({ agent_type: 'lil-slim:explorer' }),
-    'explorer',
+    agentName({ agent_type: 'lil-slim:ranger' }),
+    'ranger',
   );
-  assert.equal(agentName({ agent_type: 'explorer' }), null);
-  assert.equal(agentName({ agent_type: 'otherplug:explorer' }), null);
+  assert.equal(agentName({ agent_type: 'ranger' }), null);
+  assert.equal(agentName({ agent_type: 'otherplug:ranger' }), null);
   assert.equal(agentName({}), null);
   assert.equal(agentName({ agent_type: 5 }), null);
   assert.equal(agentName({ agent_type: '' }), null);
@@ -42,15 +42,15 @@ test('agentName requires the plugin prefix and rejects non-strings', () => {
 
 test('isPluginAgent requires prefix and a matching agents/<name>.md file', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'omcs-agents-'));
-  writeFileSync(path.join(dir, 'explorer.md'), '---\nname: explorer\n---\n');
+  writeFileSync(path.join(dir, 'ranger.md'), '---\nname: ranger\n---\n');
   mkdirSync(path.join(dir, 'sub'));
   const p = (n) => ({ agent_type: `lil-slim:${n}` });
-  assert.equal(isPluginAgent(p('explorer'), dir), true);
-  assert.equal(isPluginAgent({ agent_type: 'explorer' }, dir), false);
-  assert.equal(isPluginAgent({ agent_type: 'otherplug:explorer' }, dir), false);
+  assert.equal(isPluginAgent(p('ranger'), dir), true);
+  assert.equal(isPluginAgent({ agent_type: 'ranger' }, dir), false);
+  assert.equal(isPluginAgent({ agent_type: 'otherplug:ranger' }, dir), false);
   assert.equal(isPluginAgent(p('ghost'), dir), false);
   assert.equal(isPluginAgent(p('../x'), dir), false);
-  assert.equal(isPluginAgent(p('sub/explorer'), dir), false);
+  assert.equal(isPluginAgent(p('sub/ranger'), dir), false);
   assert.equal(isPluginAgent({}, dir), false);
 });
 

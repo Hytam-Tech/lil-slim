@@ -8,7 +8,7 @@ use regex::Regex;
 use serde_json::Value;
 use std::sync::OnceLock;
 
-pub const READONLY_SHELL_AGENTS: [&str; 3] = ["arbiter", "hunter", "proctor"];
+pub const READONLY_SHELL_AGENTS: [&str; 3] = ["magistrate", "tracker", "trialmaster"];
 
 const GIT_READ: [&str; 19] = [
     "status", "diff", "log", "show", "rev-parse", "ls-files", "blame", "grep", "cat-file", "ls-tree", "describe", "shortlog", "rev-list", "show-ref", "merge-base", "diff-tree", "for-each-ref", "name-rev", "version",

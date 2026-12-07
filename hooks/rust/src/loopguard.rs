@@ -214,7 +214,7 @@ mod tests {
 
     fn ev(event: &str, over: Value) -> Value {
         let mut base = json!({
-            "hook_event_name": event, "session_id": "s1", "agent_type": "lil-slim:explorer",
+            "hook_event_name": event, "session_id": "s1", "agent_type": "lil-slim:ranger",
             "tool_name": "Read", "tool_input": {"file_path": "/a"}, "tool_response": {"content": "same"}
         });
         for (k, v) in over.as_object().unwrap() {

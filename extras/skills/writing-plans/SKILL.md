@@ -194,11 +194,11 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 
 After the tasks are done and the final checks are green:
 
-- **Always:** `arbiter` on the branch diff against the design doc's definition of done. Pass it the `validator` report — the exact commands, their exit statuses, and the log paths — so its findings rest on what the code did, not on what the diff looks like. A claim the run already settled is not a finding.
-- **`paladin`** only if the diff touches authz, sessions, secrets, untrusted input, or command execution.
-- **`hunter`** only if the diff adds or changes retries, fallbacks, or catch blocks.
-- **`proctor`** only if the tests the plan asked for are thin or absent.
-- **`janitor`** not on a single plan; run it at the end of a long phase.
+- **Always:** `magistrate` on the branch diff against the design doc's definition of done. Pass it the `assayer` report — the exact commands, their exit statuses, and the log paths — so its findings rest on what the code did, not on what the diff looks like. A claim the run already settled is not a finding.
+- **`warden`** only if the diff touches authz, sessions, secrets, untrusted input, or command execution.
+- **`tracker`** only if the diff adds or changes retries, fallbacks, or catch blocks.
+- **`trialmaster`** only if the tests the plan asked for are thin or absent.
+- **`sweeper`** not on a single plan; run it at the end of a long phase.
 
 Brief every reviewer to report only findings that affect correctness or a
 stated requirement, each with `file:line` and the input that triggers it,

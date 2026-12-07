@@ -43,12 +43,12 @@ const rules = [
   ['platform references', /\s*\(see the per-platform references in\s+`\.\.\/using-superpowers\/references\/`\)/g, '', 'all'],
   ['worktree ownership wording', /Superpowers\s+created this worktree/g, 'lil-slim created this worktree', 'all'],
   // dispatch sites: each template's role decides the agent
-  ['implementer agent', /Subagent \(general-purpose\):/g, 'Subagent (`lil-slim:fixer`):', 'subagent-driven-development/implementer-prompt.md'],
-  ['task reviewer agent', /Subagent \(general-purpose\):/g, 'Subagent (`lil-slim:arbiter`):', 'subagent-driven-development/task-reviewer-prompt.md'],
-  ['re-reviewer agent', /Subagent \(general-purpose\):/g, 'Subagent (`lil-slim:arbiter`):', 'subagent-driven-development/re-review-prompt.md'],
-  ['code reviewer agent', /Subagent \(general-purpose\):/g, 'Subagent (`lil-slim:arbiter`):', 'requesting-code-review/code-reviewer.md'],
-  ['code review dispatch', /`general-purpose` subagent/g, '`lil-slim:arbiter` subagent', 'requesting-code-review/SKILL.md'],
-  ['builder check agent', /fresh general-purpose subagent/g, 'fresh `lil-slim:oracle` subagent', 'brainstorming/builder-check-prompt.md'],
+  ['implementer agent', /Subagent \(general-purpose\):/g, 'Subagent (`lil-slim:smith`):', 'subagent-driven-development/implementer-prompt.md'],
+  ['task reviewer agent', /Subagent \(general-purpose\):/g, 'Subagent (`lil-slim:magistrate`):', 'subagent-driven-development/task-reviewer-prompt.md'],
+  ['re-reviewer agent', /Subagent \(general-purpose\):/g, 'Subagent (`lil-slim:magistrate`):', 'subagent-driven-development/re-review-prompt.md'],
+  ['code reviewer agent', /Subagent \(general-purpose\):/g, 'Subagent (`lil-slim:magistrate`):', 'requesting-code-review/code-reviewer.md'],
+  ['code review dispatch', /`general-purpose` subagent/g, '`lil-slim:magistrate` subagent', 'requesting-code-review/SKILL.md'],
+  ['builder check agent', /fresh general-purpose subagent/g, 'fresh `lil-slim:sage` subagent', 'brainstorming/builder-check-prompt.md'],
 ];
 
 const used = new Set();

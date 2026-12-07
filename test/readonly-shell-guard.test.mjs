@@ -13,7 +13,7 @@ import {
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const agentsDir = mkdtempSync(path.join(tmpdir(), 'omcs-rsg-'));
-for (const n of ['arbiter', 'hunter', 'proctor', 'validator', 'fixer']) {
+for (const n of ['magistrate', 'tracker', 'trialmaster', 'assayer', 'smith']) {
   writeFileSync(path.join(agentsDir, `${n}.md`), `---\nname: ${n}\n---\n`);
 }
 const deps = { agentsDir, tmp: '/tmp' };
@@ -21,7 +21,7 @@ const run = (command, over = {}) =>
   decide(
     {
       hook_event_name: 'PreToolUse',
-      agent_type: 'lil-slim:arbiter',
+      agent_type: 'lil-slim:magistrate',
       tool_name: 'Bash',
       tool_input: { command },
       cwd: '/w',
@@ -99,27 +99,27 @@ test('inspection and test-running commands are allowed', () => {
 
 test('deny reason names the agent and says what to do instead', () => {
   const r = run('rm -rf src').hookSpecificOutput.permissionDecisionReason;
-  assert.match(r, /arbiter/);
+  assert.match(r, /magistrate/);
   assert.match(r, /read-only/i);
   assert.match(r, /report/i);
 });
 
 test('only the listed read-only agents are restricted', () => {
-  assert.deepEqual([...READONLY_SHELL_AGENTS].sort(), ['arbiter', 'hunter', 'proctor']);
-  for (const a of ['hunter', 'proctor']) {
+  assert.deepEqual([...READONLY_SHELL_AGENTS].sort(), ['magistrate', 'tracker', 'trialmaster']);
+  for (const a of ['tracker', 'trialmaster']) {
     assert.ok(
       run('rm -rf src', { agent_type: `lil-slim:${a}` }),
       a,
     );
   }
-  for (const a of ['validator', 'fixer']) {
+  for (const a of ['assayer', 'smith']) {
     assert.equal(run('rm -rf src', { agent_type: `lil-slim:${a}` }), null, a);
   }
   assert.equal(run('rm -rf src', { agent_type: undefined }), null);
-  assert.equal(run('rm -rf src', { agent_type: 'other:arbiter' }), null);
+  assert.equal(run('rm -rf src', { agent_type: 'other:magistrate' }), null);
   // user-scope install (~/.claude/agents) reports the bare name
-  assert.ok(run('rm -rf src', { agent_type: 'hunter' }));
-  assert.equal(run('ls', { agent_type: 'hunter' }), null);
+  assert.ok(run('rm -rf src', { agent_type: 'tracker' }));
+  assert.equal(run('ls', { agent_type: 'tracker' }), null);
 });
 
 test('non-Bash tools and malformed input are ignored', () => {
