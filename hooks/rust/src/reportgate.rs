@@ -51,7 +51,7 @@ mod tests {
     }
 
     #[test]
-    fn fixer_with_status_passes() {
+    fn smith_with_status_passes() {
         for s in ["DONE", "DONE_WITH_CONCERNS", "BLOCKED", "NEEDS_CONTEXT"] {
             assert!(decide(&ev("lil-slim:smith", json!(format!("<summary>x</summary>\n<status>{s}</status>")))).is_none());
         }
@@ -59,7 +59,7 @@ mod tests {
     }
 
     #[test]
-    fn fixer_without_valid_status_is_blocked() {
+    fn smith_without_valid_status_is_blocked() {
         for m in ["all done", "<status>MAYBE</status>", ""] {
             let out = decide(&ev("lil-slim:smith", json!(m))).unwrap();
             assert_eq!(
@@ -70,7 +70,7 @@ mod tests {
     }
 
     #[test]
-    fn validator_needs_a_verdict_word() {
+    fn assayer_needs_a_verdict_word() {
         for m in ["Verdict: PASS", "FAIL: test x", "BLOCKED: no env"] {
             assert!(decide(&ev("lil-slim:assayer", json!(m))).is_none(), "{m}");
         }

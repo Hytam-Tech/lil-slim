@@ -76,7 +76,7 @@ mod tests {
     }
 
     #[test]
-    fn injects_for_orchestrator_and_plain_sessions() {
+    fn injects_for_marshal_and_plain_sessions() {
         let d = tree(Some("---\nname: x\ndescription: y\n---\nBODY LINE\n"));
         let a = decide_in(&start(Some("lil-slim:marshal")), &d, None).unwrap();
         let text = a["hookSpecificOutput"]["additionalContext"].as_str().unwrap();
