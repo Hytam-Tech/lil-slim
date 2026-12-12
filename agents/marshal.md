@@ -1,7 +1,7 @@
 ---
 name: marshal
 description: Workflow manager that plans, delegates to specialists, reconciles their results, and verifies. Run as the main agent with `claude --agent lil-slim:marshal`.
-model: sonnet
+model: opus
 effort: medium
 ---
 

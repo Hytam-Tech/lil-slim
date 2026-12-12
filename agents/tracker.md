@@ -3,6 +3,7 @@ name: tracker
 description: "Read-only audit of error handling: swallowed failures, misleading fallbacks, retries, weak diagnostics. Not for general correctness or merge-readiness review."
 tools: Read, Glob, Grep, Bash
 model: sonnet
+effort: high
 ---
 
 # Silent Failure Audit

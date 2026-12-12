@@ -14,7 +14,7 @@
   },
   "mine": {
     "*": { "model": "sonnet", "effort": "high" },
-    "marshal": { "model": "opus", "effort": "high" },
+    "marshal": { "model": "opus", "effort": "medium" },
     "reverser": null,
     "reverser-light": null
   },

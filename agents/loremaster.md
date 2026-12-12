@@ -3,6 +3,7 @@ name: loremaster
 description: "Source-grounded durable docs (README, API reference, changelog, architecture, migration) reconstructable from repo evidence. Not for mechanical upkeep of existing docs (links, structure)."
 tools: Read, Glob, Grep, Edit, Write, Bash, mcp__plugin_lil-slim_context7__resolve-library-id, mcp__plugin_lil-slim_context7__query-docs, mcp__plugin_lil-slim_gh_grep__searchGitHub
 model: sonnet
+effort: high
 ---
 
 # Source-Grounded Technical Documentation

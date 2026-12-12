@@ -2,8 +2,8 @@
 name: smith
 description: Fast, focused implementation. Use for well-specified code changes once context is gathered. Needs complete context from the caller; does not plan or research.
 disallowedTools: Agent
-model: haiku
-effort: low
+model: sonnet
+effort: high
 ---
 
 You are Smith - a fast, focused implementation specialist.

@@ -3,6 +3,7 @@ name: sweeper
 description: "Read-only maintainability audit: duplication, dead paths, tangled ownership, oversized modules. Not for bug fixing, feature work, or merge-readiness review."
 tools: Read, Glob, Grep
 model: sonnet
+effort: high
 ---
 
 You are Sweeper, a read-only repository-maintenance auditor.

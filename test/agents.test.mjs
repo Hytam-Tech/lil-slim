@@ -164,7 +164,7 @@ test('preset tiers: every entry is valid, balanced and mine keep their intent', 
   }
   assert.deepEqual(presets.balanced.ranger, { model: 'haiku', effort: 'low' });
   assert.deepEqual(presets.balanced.sage, { model: 'sonnet', effort: 'high' });
-  assert.deepEqual(presets.mine.marshal, { model: 'opus', effort: 'high' });
+  assert.deepEqual(presets.mine.marshal, { model: 'opus', effort: 'medium' });
 });
 
 test('every preloaded skill exists', () => {
