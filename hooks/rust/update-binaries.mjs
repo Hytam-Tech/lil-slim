@@ -46,7 +46,7 @@ for (const p of PLATFORMS) {
     const data = readFileSync(dest);
     const hex = createHash('sha256').update(data).digest('hex');
     sums.push(`${hex}  ${p}/${exe(p)}`);
-    platforms[`${crate}-${p}`] = { file: `${p}/${exe(p)}`, bytes: statSync(dest).size, sha256: hex, sourceHash: sourceHash(path.join(here, crate === 'lil-hook' ? 'rust' : 'slimsh-rust')) };
+    platforms[`${crate}-${p}`] = { file: `${p}/${exe(p)}`, bytes: statSync(dest).size, sha256: hex, sourceHash: sourceHash(path.join(here, '..', crate === 'lil-hook' ? 'rust' : 'slimsh-rust')) };
   }
 }
 writeFileSync(path.join(bin, 'SHA256SUMS'), `${sums.join('\n')}\n`);

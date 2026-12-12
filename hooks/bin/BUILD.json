@@ -3,62 +3,62 @@
   "platforms": {
     "lil-hook-linux-x64": {
       "file": "linux-x64/lil-hook",
-      "bytes": 1186304,
-      "sha256": "bf7f4fd04ef9ba111671c5d818618cc5f504d334c23dd86b83ce831b4e592817",
+      "bytes": 1574256,
+      "sha256": "8a31562e1109070fd64f40cbac5149b01e636c00ed3d8347e05bbe01d37e2094",
       "sourceHash": "fb87852c28c7530e3962e305d6e9fe19952395a5fe9a7aefceac95f87d78e7e8"
     },
     "slimsh-linux-x64": {
       "file": "linux-x64/slimsh",
-      "bytes": 314880,
-      "sha256": "e416b06cf321d7231fce28717590abf62fdef60d808d3781f46199e3240f3cdf",
+      "bytes": 553864,
+      "sha256": "3247d2968bb2c2ea4f35a5d96d68e6a0ba3db95b72339ec6b2cdc768c317d4e2",
       "sourceHash": "985eb94c153e90f3afecd41a57adebf34a8d5ba20794097e11b17f11f6b11ec4"
     },
     "lil-hook-linux-arm64": {
       "file": "linux-arm64/lil-hook",
-      "bytes": 1186304,
-      "sha256": "bf7f4fd04ef9ba111671c5d818618cc5f504d334c23dd86b83ce831b4e592817",
+      "bytes": 1250120,
+      "sha256": "d6a719ca9bae89e5c6bcc37156033524e08fa674d10b19898ab198cd71c7f06e",
       "sourceHash": "fb87852c28c7530e3962e305d6e9fe19952395a5fe9a7aefceac95f87d78e7e8"
     },
     "slimsh-linux-arm64": {
       "file": "linux-arm64/slimsh",
-      "bytes": 314880,
-      "sha256": "e416b06cf321d7231fce28717590abf62fdef60d808d3781f46199e3240f3cdf",
+      "bytes": 528760,
+      "sha256": "9550a519341c6adf44102b9b8654615580cfaf5fa88a2ac2b092b1a9d008b9c9",
       "sourceHash": "985eb94c153e90f3afecd41a57adebf34a8d5ba20794097e11b17f11f6b11ec4"
     },
     "lil-hook-darwin-arm64": {
       "file": "darwin-arm64/lil-hook",
-      "bytes": 1186304,
-      "sha256": "bf7f4fd04ef9ba111671c5d818618cc5f504d334c23dd86b83ce831b4e592817",
+      "bytes": 1133280,
+      "sha256": "17c76be064d1a0bbedfea2bdd635e9f36a50063bda9a7f5606fdf9b7e60cbbc5",
       "sourceHash": "fb87852c28c7530e3962e305d6e9fe19952395a5fe9a7aefceac95f87d78e7e8"
     },
     "slimsh-darwin-arm64": {
       "file": "darwin-arm64/slimsh",
-      "bytes": 314880,
-      "sha256": "e416b06cf321d7231fce28717590abf62fdef60d808d3781f46199e3240f3cdf",
+      "bytes": 404576,
+      "sha256": "d0d4091cc5dfd0030baa00f6b258c9c1d5e586ab54bc76d9057638f256be04a4",
       "sourceHash": "985eb94c153e90f3afecd41a57adebf34a8d5ba20794097e11b17f11f6b11ec4"
     },
     "lil-hook-darwin-x64": {
       "file": "darwin-x64/lil-hook",
-      "bytes": 1186304,
-      "sha256": "bf7f4fd04ef9ba111671c5d818618cc5f504d334c23dd86b83ce831b4e592817",
+      "bytes": 1247536,
+      "sha256": "c088f70eae7ac6c1597502a3862a9b774924edb58fdea0b31bdfd76db6058998",
       "sourceHash": "fb87852c28c7530e3962e305d6e9fe19952395a5fe9a7aefceac95f87d78e7e8"
     },
     "slimsh-darwin-x64": {
       "file": "darwin-x64/slimsh",
-      "bytes": 314880,
-      "sha256": "e416b06cf321d7231fce28717590abf62fdef60d808d3781f46199e3240f3cdf",
+      "bytes": 405464,
+      "sha256": "466d954c47ba437913c8460a5ff88d08eb5286f1b5fdc9fc85c90d90704a4452",
       "sourceHash": "985eb94c153e90f3afecd41a57adebf34a8d5ba20794097e11b17f11f6b11ec4"
     },
     "lil-hook-windows-x64": {
       "file": "windows-x64/lil-hook.exe",
-      "bytes": 1186304,
-      "sha256": "bf7f4fd04ef9ba111671c5d818618cc5f504d334c23dd86b83ce831b4e592817",
+      "bytes": 1284096,
+      "sha256": "014ef5813f68405b8075095bc0d85acbc1e6e4d8833235a5c37f002ba0d0bb0c",
       "sourceHash": "fb87852c28c7530e3962e305d6e9fe19952395a5fe9a7aefceac95f87d78e7e8"
     },
     "slimsh-windows-x64": {
       "file": "windows-x64/slimsh.exe",
-      "bytes": 314880,
-      "sha256": "ae7ceea3265cf700dcf9154f5e1e26076e98b7ff2ae40dc12d03dde18fed421a",
+      "bytes": 412160,
+      "sha256": "1d030d78deec653f9c3a971c53ed579560200ab1986c48e93c0d197cacc8660d",
       "sourceHash": "985eb94c153e90f3afecd41a57adebf34a8d5ba20794097e11b17f11f6b11ec4"
     }
   }
