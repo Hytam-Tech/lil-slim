@@ -32,6 +32,9 @@ jobs:
       - name: Unit tests
         working-directory: hooks/rust
         run: cargo test
+      - name: Unit tests (slimsh)
+        working-directory: hooks/slimsh-rust
+        run: cargo test
       - name: Build release binary
         working-directory: hooks/rust
         run: cargo build --release

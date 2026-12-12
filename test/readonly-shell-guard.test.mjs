@@ -138,11 +138,11 @@ test('every restricted agent really has Bash and no edit tools', () => {
   }
 });
 
-test('hooks.json runs the guard on Bash through run.sh', () => {
+test('hooks.json runs the guard on shell tools through run.sh', () => {
   const hooks = JSON.parse(readFileSync(path.join(root, 'hooks', 'hooks.json'), 'utf8')).hooks;
   const g = hooks.PreToolUse.find((x) => x.hooks.some((h) => /readonly-shell-guard/.test(h.command)));
   assert.ok(g, 'no group');
-  assert.equal(g.matcher, 'Bash');
+  assert.equal(g.matcher, 'Bash|PowerShell|mcp__.*slimsh__.*');
   const h = g.hooks.find((x) => /readonly-shell-guard/.test(x.command));
   assert.match(h.command, /run\.sh" readonly-shell-guard$/);
 });

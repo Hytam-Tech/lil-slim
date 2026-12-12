@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - 'hooks/rust/**'
+      - 'hooks/slimsh-rust/**'
       - '.github/workflows/binaries.yml'
 
 jobs:
@@ -38,6 +39,17 @@ jobs:
         env:
           RUSTFLAGS: -C target-feature=+crt-static
         run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Build slimsh
+        working-directory: hooks/slimsh-rust
+        shell: bash
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          cargo build --release --locked --target ${{ matrix.target }}
+          exe=slimsh
+          [ -f "target/${{ matrix.target }}/release/slimsh.exe" ] && exe=slimsh.exe
+          mkdir -p "../../hooks/rust/target/${{ matrix.target }}/release"
+          cp "target/${{ matrix.target }}/release/$exe" "../../hooks/rust/target/${{ matrix.target }}/release/$exe"
       - name: Show linkage
         shell: bash
         run: |
@@ -51,4 +63,9 @@ jobs:
         with:
           name: lil-hook-${{ matrix.platform }}
           path: hooks/rust/target/${{ matrix.target }}/release/${{ matrix.exe }}
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slimsh-${{ matrix.platform }}
+          path: hooks/rust/target/${{ matrix.target }}/release/slimsh*
           if-no-files-found: error

@@ -62,6 +62,11 @@ const pre = (tool, tool_input) => base({ hook_event_name: 'PreToolUse', tool_nam
 for (const c of ['git push --force origin main', 'git push -f', 'git push origin main', 'git reset --hard HEAD~1', 'git reset --soft HEAD~1', 'git clean -fd', 'git clean -n', 'git worktree remove x', 'orca worktree rm x', 'rm -rf build', 'rm -fr build', 'rm -r build', 'ls -la', ''])
   add(`destructive: ${c || '(empty)'}`, 'guard-destructive', pre('Bash', { command: c }));
 add('destructive: no tool_input', 'guard-destructive', base({ hook_event_name: 'PreToolUse', tool_name: 'Bash' }));
+// SLIMSH_ONLY redirect (parity runs with SLIMSH_ONLY unset by default; explicit cases below)
+add('destructive: SLIMSH_ONLY asks for Bash', 'guard-destructive', pre('Bash', { command: 'ls' }), { SLIMSH_ONLY: '1' });
+add('destructive: SLIMSH_ONLY asks for PowerShell', 'guard-destructive', pre('PowerShell', { command: 'Get-ChildItem' }), { SLIMSH_ONLY: '1' });
+add('destructive: SLIMSH_ONLY keeps background', 'guard-destructive', { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'npm run dev', run_in_background: true } }, { SLIMSH_ONLY: '1' });
+add('destructive: SLIMSH_ONLY off', 'guard-destructive', pre('Bash', { command: 'ls' }), { SLIMSH_ONLY: '0' });
 
 for (const f of ['.env', 'app/.env', 'app/.env.local', 'app/.env.example', 'app/.ENV.Sample', '.env.template.bak', 'C:\\k\\id_rsa', 'k/id_ed25519', 'cert.pem', 'Cert.KEY', 'x.p12', 'x.pfx', 'src/env.js', 'src/a.ts', 'keyboard.ts'])
   add(`secrets file: ${f}`, 'guard-secrets', pre('Write', { file_path: f, content: 'x' }));

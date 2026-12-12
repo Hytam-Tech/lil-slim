@@ -43,25 +43,25 @@ test('every platform ships a prebuilt binary of plausible size', () => {
 
 test('SHA256SUMS matches the committed binaries exactly', () => {
   const lines = read('hooks/bin/SHA256SUMS').trim().split('\n');
-  assert.equal(lines.length, PLATFORMS.length);
+  assert.equal(lines.length, PLATFORMS.length * 2);
   const seen = new Set();
   for (const line of lines) {
     const m = /^([0-9a-f]{64}) {2}(\S+)$/.exec(line);
     assert.ok(m, `bad line: ${line}`);
     const file = path.join(root, 'hooks', 'bin', ...m[2].split('/'));
     assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'), m[1], m[2]);
-    seen.add(m[2].split('/')[0]);
+    seen.add(m[2].split('/')[1]);
   }
-  assert.deepEqual([...seen].sort(), [...PLATFORMS].sort());
+  assert.deepEqual([...seen].sort(), ['lil-hook', 'lil-hook.exe', 'slimsh', 'slimsh.exe']);
 });
 
 test('BUILD.json pins the exact Rust sources the binaries were built from', () => {
   const b = JSON.parse(read('hooks/bin/BUILD.json'));
   assert.equal(b.sourceHash, sourceHash(path.join(root, 'hooks', 'rust')), 'binaries are stale: rebuild after editing hooks/rust');
-  assert.deepEqual(Object.keys(b.platforms).sort(), [...PLATFORMS].sort());
+  assert.deepEqual(Object.keys(b.platforms).sort(), [...PLATFORMS.map((p) => `lil-hook-${p}`), ...PLATFORMS.map((p) => `slimsh-${p}`)].sort());
   for (const p of PLATFORMS) {
-    assert.equal(b.platforms[p].file, `${p}/${binName(p)}`);
-    assert.equal(b.platforms[p].bytes, statSync(binPath(p)).size, p);
+    assert.equal(b.platforms[`lil-hook-${p}`].file, `${p}/${binName(p)}`);
+    assert.equal(b.platforms[`lil-hook-${p}`].bytes, statSync(binPath(p)).size, p);
   }
 });
 

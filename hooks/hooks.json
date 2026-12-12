@@ -44,7 +44,7 @@
         ]
       },
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell|mcp__.*slimsh__.*",
         "hooks": [
           {
             "type": "command",

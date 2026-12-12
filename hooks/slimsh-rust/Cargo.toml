@@ -1,0 +1,17 @@
+[package]
+name = "lil-slimsh"
+version = "0.1.0"
+edition = "2021"
+description = "Optional Rust build of the lil-slim slimsh MCP shell server. The Node launcher remains the default entry point."
+license = "MIT"
+publish = false
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

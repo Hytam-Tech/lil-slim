@@ -16,8 +16,39 @@ fn tool_input<'a>(input: &'a Value, key: &str) -> &'a str {
         .unwrap_or("")
 }
 
+/// True when a prebuilt slimsh binary exists for this platform (hooks/bin/<plat>/slimsh[.exe]).
+fn slimsh_installed() -> bool {
+    let plat = std::env::var_os("LIL_HOOK_PLATFORM")
+        .map(|p| p.to_string_lossy().into_owned())
+        .unwrap_or_else(|| match (std::env::consts::OS, std::env::consts::ARCH) {
+            ("windows", "x86_64") => "windows-x64".into(),
+            ("linux", "x86_64") => "linux-x64".into(),
+            ("linux", _) => "linux-arm64".into(),
+            ("macos", "aarch64") => "darwin-arm64".into(),
+            ("macos", _) => "darwin-x64".into(),
+            _ => String::new(),
+        });
+    if plat.is_empty() {
+        return false;
+    }
+    let exe = if cfg!(windows) { "slimsh.exe" } else { "slimsh" };
+    crate::common::plugin_root().join("hooks").join("bin").join(plat).join(exe).exists()
+}
+
 /// Hard-to-reverse shell commands. Patterns mirror the Node list in order.
 pub fn destructive(input: &Value) -> Option<Value> {
+    // Opt-in SLIMSH_ONLY=1 redirects Bash/PowerShell (except background
+    // commands) to the slimsh MCP server.
+    let shell_tool = matches!(input.get("tool_name").and_then(Value::as_str), Some("Bash" | "PowerShell"));
+    if shell_tool
+        && std::env::var("SLIMSH_ONLY").as_deref() == Ok("1")
+        && input.get("tool_input").and_then(|t| t.get("run_in_background")).and_then(Value::as_bool) != Some(true)
+        && slimsh_installed()
+    {
+        return Some(ask(
+            "lil-slim: SLIMSH_ONLY is on. Run this with the slimsh MCP tools: run (one command) or run_batch (several). Bash syntax; for a PowerShell cmdlet use pwsh -NoProfile -c. Background commands stay on Bash/PowerShell.",
+        ));
+    }
     let command = tool_input(input, "command");
     if command.is_empty() {
         return None;

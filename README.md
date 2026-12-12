@@ -56,6 +56,7 @@ No build step and no `node_modules`.
 
 - [Requirements](#requirements)
 - [Install](#install)
+- [Changelog](CHANGELOG.md)
 - [Install with an agent](#install-with-an-agent)
 - [Configure](#configure)
 - [Everyday use](#everyday-use)
@@ -79,7 +80,7 @@ No build step and no `node_modules`.
 ## Requirements
 
 - Claude Code 2.1.275 or newer.
-- Nothing else on Linux (x64, arm64), macOS (x64, arm64) and Windows x64: the hooks are a prebuilt binary.
+- Nothing else on Linux (x64, arm64), macOS (x64, arm64) and Windows x64: the hooks and slimsh are prebuilt binaries.
 - Other platforms: Node.js 18+ on `PATH` for the hooks. Without it, agents and skills still work, the hooks stay silent, and SessionStart tells you once.
 - `sh` on `PATH` (Git Bash on Windows, which Claude Code already uses).
 
@@ -202,12 +203,26 @@ Edit `skills/preset/presets.json` to change which agent gets which model. `"*"` 
 
 `.mcp.json` registers `context7` and `gh_grep`. Both are remote and keyless. Disable either one through `/mcp` if you do not want queries to leave your machine.
 
+### slimsh (bundled shell server)
+
+The plugin also registers **slimsh**, a local MCP server written in Rust (ported from [slim-claude](https://github.com/aw4e/slim-claude), MIT; idea from [fastsh](https://github.com/QwinkleTee/fastsh)), with two tools: `run` (one command) and `run_batch` (independent commands in parallel, in one tool call). It starts with the plugin; there is nothing to build or register.
+
+- **It runs whatever command it is given and is not a sandbox.** Claude Code asks permission for it as an MCP tool, and your `Bash(...)` allow and deny rules do not apply to it. Choosing "always allow" lets the model run any command, and in `bypassPermissions` mode there is no prompt at all. The destructive-command guard does cover it. To turn it off: `/mcp`, then disable `slimsh`.
+- Plain calls to native tools (`git`, `node`, `cargo`, `python`, `rg`, `gh`, ...) start without a shell; anything else runs in bash (Git Bash on Windows; set `SLIMSH_BASH` to override).
+- No persistent session: `cd` and variables do not carry over between calls. No interactive input.
+- Measured on one Windows machine, per call: `git --version` 34 ms direct, 50 ms through bash; a new `pwsh` about 250 ms. Eight `git` calls take 61 ms in one `run_batch` against 273 ms one after another. The larger saving is that a batch is one model turn instead of eight.
+- **Send everything to slimsh (opt-in).** Set `"env": { "SLIMSH_ONLY": "1" }` in your `settings.json`: the Bash and PowerShell tools are then blocked (except background commands) and the model is told to use slimsh. This applies to every session and every plugin on that machine, and your `Bash(...)` permission rules stop mattering.
+
+**The binary.** `hooks/bin/<platform>/slimsh` holds the prebuilt file, shipped for the same platforms as `lil-hook`; the source is [`hooks/slimsh-rust`](hooks/slimsh-rust) and the CI builds it in the same `binaries` workflow. On a platform with no binary, slimsh shows as failed in `/mcp` and everything else works. On Windows, an update cannot replace the file while a session is using it; close Claude Code first.
+
 ### Environment variables
 
 | Variable | Effect |
 |---|---|
 | `LIL_SLIM_SKILLS=off` | turns off the skill bootstrap when it is wired (it is not by default, see [below](#skills-load-automatically-extras-inactive)) |
 | `LIL_HOOK_PLATFORM`, `LIL_HOOK_BIN` | override binary selection in `run.sh` (tests and debugging) |
+| `SLIMSH_BASH` | bash used by slimsh on Windows (default: Git Bash) |
+| `SLIMSH_ONLY=1` | block Bash/PowerShell (except background commands) and route shell work to slimsh |
 
 ## Everyday use
 
@@ -377,7 +392,7 @@ All ten hooks ship as one small Rust binary per platform in `hooks/bin/` (`linux
 
 - **Fallback:** on any other platform, if the binary cannot start, or if it exits 3 (an older binary that does not know the hook), `run.sh` runs the equivalent Node scripts (Node 18+). If neither is available the hooks stay silent and SessionStart tells you once.
 - **Never blocks:** a crashing or missing hook never produces an error exit.
-- **Same behavior:** `hooks/rust/parity.mjs` feeds 188 events to both implementations and requires identical output. CI runs it against the committed binaries natively on all five platforms.
+- **Same behavior:** `hooks/rust/parity.mjs` feeds 192 events to both implementations and requires identical output. CI runs it against the committed binaries natively on all five platforms.
 - **Integrity:** `hooks/bin/SHA256SUMS` lists every binary, and `hooks/bin/BUILD.json` records a hash of the exact Rust sources they were built from. A test fails if `hooks/rust` changes without the binaries being rebuilt.
 - **Built in CI, not on a laptop:** the `binaries` workflow builds all five from the locked sources (static where the platform allows; macOS binaries link only the system libSystem). Rebuild with the workflow, download the artifacts, then `node hooks/rust/update-binaries.mjs <artifacts-dir>` and review the change as a normal pull request.
 - **Trust:** the binaries are opaque. To audit one, build `hooks/rust` yourself (`cargo build --release --locked`) and compare its behavior with `parity.mjs`; byte-identical rebuilds are not guaranteed across toolchains. Remove `hooks/bin` to force the Node scripts.
@@ -473,7 +488,7 @@ The tests cover the agents, skills, hooks and this README (every shipped agent a
 ```
 agents/          19 agent definitions (frontmatter + prompt)
 skills/          7 skills loaded by the plugin
-hooks/           hooks.json, run.sh, Node scripts, Rust sources, prebuilt binaries
+hooks/           hooks.json, run.sh, Node scripts, Rust sources, slimsh MCP server, prebuilt binaries
 extras/          workflow skills and agent copies, not loaded
 docs/            design decisions
 test/            node --test suite
