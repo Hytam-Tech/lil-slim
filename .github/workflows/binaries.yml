@@ -47,8 +47,7 @@ jobs:
         run: |
           cargo build --release --locked --target ${{ matrix.target }}
           exe=slimsh
-          [ -f "target/${{ matrix.target }}/release/slimsh.exe" ] && exe=slimsh.exe
-          mkdir -p "../../hooks/rust/target/${{ matrix.target }}/release"
+          case "${{ matrix.platform }}" in windows-*) exe=slimsh.exe ;; esac
           cp "target/${{ matrix.target }}/release/$exe" "../../hooks/rust/target/${{ matrix.target }}/release/$exe"
       - name: Show linkage
         shell: bash

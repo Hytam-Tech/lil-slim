@@ -6,6 +6,10 @@ description = "Optional Rust build of the lil-slim slimsh MCP shell server. The 
 license = "MIT"
 publish = false
 
+[[bin]]
+name = "slimsh"
+path = "src/main.rs"
+
 [dependencies]
 serde_json = { version = "1", features = ["preserve_order"] }
 

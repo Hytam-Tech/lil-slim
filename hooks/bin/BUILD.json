@@ -11,7 +11,7 @@
       "file": "linux-x64/slimsh",
       "bytes": 314880,
       "sha256": "e416b06cf321d7231fce28717590abf62fdef60d808d3781f46199e3240f3cdf",
-      "sourceHash": "026522a6c3749ad607a4c6ac7453d5c31dcde7b0ee3af402115d4aac704f3dac"
+      "sourceHash": "985eb94c153e90f3afecd41a57adebf34a8d5ba20794097e11b17f11f6b11ec4"
     },
     "lil-hook-linux-arm64": {
       "file": "linux-arm64/lil-hook",
@@ -23,7 +23,7 @@
       "file": "linux-arm64/slimsh",
       "bytes": 314880,
       "sha256": "e416b06cf321d7231fce28717590abf62fdef60d808d3781f46199e3240f3cdf",
-      "sourceHash": "026522a6c3749ad607a4c6ac7453d5c31dcde7b0ee3af402115d4aac704f3dac"
+      "sourceHash": "985eb94c153e90f3afecd41a57adebf34a8d5ba20794097e11b17f11f6b11ec4"
     },
     "lil-hook-darwin-arm64": {
       "file": "darwin-arm64/lil-hook",
@@ -35,7 +35,7 @@
       "file": "darwin-arm64/slimsh",
       "bytes": 314880,
       "sha256": "e416b06cf321d7231fce28717590abf62fdef60d808d3781f46199e3240f3cdf",
-      "sourceHash": "026522a6c3749ad607a4c6ac7453d5c31dcde7b0ee3af402115d4aac704f3dac"
+      "sourceHash": "985eb94c153e90f3afecd41a57adebf34a8d5ba20794097e11b17f11f6b11ec4"
     },
     "lil-hook-darwin-x64": {
       "file": "darwin-x64/lil-hook",
@@ -47,7 +47,7 @@
       "file": "darwin-x64/slimsh",
       "bytes": 314880,
       "sha256": "e416b06cf321d7231fce28717590abf62fdef60d808d3781f46199e3240f3cdf",
-      "sourceHash": "026522a6c3749ad607a4c6ac7453d5c31dcde7b0ee3af402115d4aac704f3dac"
+      "sourceHash": "985eb94c153e90f3afecd41a57adebf34a8d5ba20794097e11b17f11f6b11ec4"
     },
     "lil-hook-windows-x64": {
       "file": "windows-x64/lil-hook.exe",
@@ -58,8 +58,8 @@
     "slimsh-windows-x64": {
       "file": "windows-x64/slimsh.exe",
       "bytes": 314880,
-      "sha256": "e416b06cf321d7231fce28717590abf62fdef60d808d3781f46199e3240f3cdf",
-      "sourceHash": "026522a6c3749ad607a4c6ac7453d5c31dcde7b0ee3af402115d4aac704f3dac"
+      "sha256": "ae7ceea3265cf700dcf9154f5e1e26076e98b7ff2ae40dc12d03dde18fed421a",
+      "sourceHash": "985eb94c153e90f3afecd41a57adebf34a8d5ba20794097e11b17f11f6b11ec4"
     }
   }
 }
