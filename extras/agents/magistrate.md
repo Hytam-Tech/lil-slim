@@ -1,8 +1,9 @@
 ---
 name: magistrate
 description: "Read-only merge-readiness review of completed work: correctness, architecture, contracts, testing, risk. Not for a dedicated security, error-handling, test-sufficiency, or maintainability audit."
-tools: Read, Glob, Grep, Bash
+tools: Read, Glob, Grep, Bash, mcp__plugin_lil-slim_slimsh__run, mcp__plugin_lil-slim_slimsh__run_batch
 model: sonnet
+effort: high
 ---
 
 # Merge-Readiness Review

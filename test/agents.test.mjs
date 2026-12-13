@@ -259,7 +259,7 @@ test('heretic challenges proposals and stays read-only', () => {
 test('apprentice runs commands and may commit, but never rewrites history', () => {
   const { fm, body } = extraAgents['apprentice'];
   assert.equal(fm.model, 'sonnet');
-  assert.equal(fm.tools, 'Read, Glob, Grep, Bash');
+  assert.equal(fm.tools, 'Read, Glob, Grep, Bash, mcp__plugin_lil-slim_slimsh__run, mcp__plugin_lil-slim_slimsh__run_batch');
   assert.match(body, /PASS, FAIL, or BLOCKED/);
   assert.match(body, /Never amend, rebase, reset --hard/);
   assert.match(body, /do not dispatch other agents/i);

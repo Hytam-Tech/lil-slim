@@ -1,8 +1,9 @@
 ---
 name: tracker
 description: "Read-only audit of error handling: swallowed failures, misleading fallbacks, retries, weak diagnostics. Not for general correctness or merge-readiness review."
-tools: Read, Glob, Grep, Bash
+tools: Read, Glob, Grep, Bash, mcp__plugin_lil-slim_slimsh__run, mcp__plugin_lil-slim_slimsh__run_batch
 model: sonnet
+effort: high
 ---
 
 # Silent Failure Audit
