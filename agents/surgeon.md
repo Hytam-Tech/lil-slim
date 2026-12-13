@@ -2,7 +2,6 @@
 name: surgeon
 description: "Live debugging session: breakpoints, stack frames, runtime evidence. Needs a debugger backend (MCP or CLI)."
 disallowedTools: Edit, Write, NotebookEdit, Agent
-model: sonnet
 effort: high
 ---
 

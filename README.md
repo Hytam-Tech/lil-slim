@@ -36,7 +36,7 @@ It is a port of [oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-openc
 
 - **19 agents** (helpers): the marshal, 6 core helpers, 5 reviewers that only read, 2 for documentation, 3 utilities and a 2-agent "conclave" for second opinions.
 - **7 skills** (reusable instructions), including `preset` to switch every helper's model at once and `council` for a multi-model vote.
-- **9 safety hooks** (rules that run automatically before and after each action).
+- **10 safety hooks** (rules that run automatically before and after each action; one process per tool call — grouped commands run as a single batch in the hook binary).
 - **2 lookup services** with no API key: `context7` for up-to-date library docs and `gh_grep` for searching code on GitHub.
 
 ## Built with
@@ -334,7 +334,7 @@ Call them as `lil-slim:<skill>` or just describe the task; Claude Code picks ski
 | `report-gate` | SubagentStop | `smith`, `assayer` | Blocks once if the final report lacks the required status or verdict |
 | `compact-plan` | PreCompact | every session | Asks the compaction summary to keep open plan files by path |
 
-Each hook is one entry in `hooks/hooks.json` (command: `sh "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh" <script-name>`) plus one script in `hooks/scripts/`. Remove the entry to disable a hook. Scripts export a pure `decide(input, deps)` and run through `runHook` in `hooks/scripts/lib/hook-io.mjs`, which exits 0 silently on any error, so a hook bug never blocks your work.
+Each hook is one script in `hooks/scripts/` plus one entry in `hooks/hooks.json`. Hooks that guard the same event share one entry: the command lists them comma-separated (`run.sh absolute-path-rescue,search-path-guard,...`) and the binary runs them all in a single process, one spawn per tool call instead of one per hook. Each hook filters `tool_name`/`agent_type` itself, so a shared matcher is safe; when several fire, a `deny` beats `allow` (`updatedInput`), which beats `ask`; context notes pass through when nothing else fires. Remove a hook from the list to disable it. Scripts export a pure `decide(input, deps)` and run through `runHook` in `hooks/scripts/lib/hook-io.mjs`, which exits 0 silently on any error, so a hook bug never blocks your work.
 
 The path and loop guards act only for agents defined in this plugin; plain `claude` sessions and other plugins' agents are untouched. `readonly-shell-guard` matches `magistrate`, `tracker` and `trialmaster` by name, bare or `lil-slim:`-prefixed, so it covers both the plugin agents and any user-scope copies. Loop-guard state lives in `${CLAUDE_PLUGIN_DATA}` and is capped at 64 small files.
 

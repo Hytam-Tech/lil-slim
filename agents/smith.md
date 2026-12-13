@@ -2,7 +2,6 @@
 name: smith
 description: Fast, focused implementation. Use for well-specified code changes once context is gathered. Needs complete context from the caller; does not plan or research.
 disallowedTools: Agent
-model: sonnet
 effort: high
 ---
 

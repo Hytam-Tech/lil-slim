@@ -2,7 +2,6 @@
 name: conclave
 description: "Synthesizes independent elder answers into one consensus report with dissent. Dispatched by the council skill after all seats reply."
 tools: Read, Grep, Glob
-model: sonnet
 effort: high
 ---
 
