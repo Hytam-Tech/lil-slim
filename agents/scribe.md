@@ -2,7 +2,6 @@
 name: scribe
 description: "Source-grounded documentation upkeep: stale docs, structure, links, references. Not for new docs reconstructed from source you have not read."
 tools: Read, Glob, Grep, Edit, Write
-model: sonnet
 effort: high
 ---
 

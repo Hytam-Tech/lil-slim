@@ -14,56 +14,11 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Read|Grep|Glob",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" absolute-path-rescue",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "Grep|Glob",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" search-path-guard",
-            "timeout": 5
-          }
-        ]
-      },
-      {
         "matcher": "^(?!(?:Task|Agent|TaskOutput|TaskStop|TaskGet|TaskList|BashOutput|KillShell|Monitor)$).+",
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" tool-loop-guard",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "Bash|PowerShell|mcp__.*slimsh__.*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" guard-destructive",
-            "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" readonly-shell-guard",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" guard-secrets",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" absolute-path-rescue,search-path-guard,tool-loop-guard,guard-destructive,readonly-shell-guard,guard-secrets",
             "timeout": 5
           }
         ]
@@ -75,17 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" tool-loop-guard",
-            "timeout": 5
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" check-json",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/run.sh\" tool-loop-guard,check-json",
             "timeout": 5
           }
         ]

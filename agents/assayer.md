@@ -2,7 +2,6 @@
 name: assayer
 description: "Runs tests, lint, typecheck, build; returns concise failure evidence, full logs on disk. Not for commits, pushes, or other Git operations (use lil-slim:apprentice)."
 tools: Read, Glob, Grep, Bash, mcp__plugin_lil-slim_slimsh__run, mcp__plugin_lil-slim_slimsh__run_batch
-model: sonnet
 effort: high
 ---
 

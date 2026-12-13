@@ -2,7 +2,6 @@
 name: elder
 description: "Read-only council seat giving an independent assessment. Dispatched by the council skill, once per model."
 tools: Read, Grep, Glob
-model: sonnet
 effort: high
 ---
 

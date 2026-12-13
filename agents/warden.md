@@ -2,7 +2,6 @@
 name: warden
 description: "Read-only security review at trust boundaries: authz, sessions, secrets, untrusted input, command execution. Not for generic code-quality review."
 tools: Read, Glob, Grep
-model: sonnet
 effort: high
 ---
 

@@ -1,7 +1,6 @@
 ---
 name: artisan
 description: Frontend UI/UX specialist. Use to design, build, or review interfaces: layout, typography, color, motion, responsiveness, polish. Implements as well as advises.
-model: sonnet
 effort: high
 ---
 

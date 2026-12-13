@@ -1,11 +1,11 @@
 {
-  "sourceHash": "fb87852c28c7530e3962e305d6e9fe19952395a5fe9a7aefceac95f87d78e7e8",
+  "sourceHash": "05552427b715dc106dea40c725433b9320bfb897351c8eadc4414b39c5fde3f1",
   "platforms": {
     "lil-hook-linux-x64": {
       "file": "linux-x64/lil-hook",
       "bytes": 1574256,
       "sha256": "8a31562e1109070fd64f40cbac5149b01e636c00ed3d8347e05bbe01d37e2094",
-      "sourceHash": "fb87852c28c7530e3962e305d6e9fe19952395a5fe9a7aefceac95f87d78e7e8"
+      "sourceHash": "05552427b715dc106dea40c725433b9320bfb897351c8eadc4414b39c5fde3f1"
     },
     "slimsh-linux-x64": {
       "file": "linux-x64/slimsh",
@@ -17,7 +17,7 @@
       "file": "linux-arm64/lil-hook",
       "bytes": 1250120,
       "sha256": "d6a719ca9bae89e5c6bcc37156033524e08fa674d10b19898ab198cd71c7f06e",
-      "sourceHash": "fb87852c28c7530e3962e305d6e9fe19952395a5fe9a7aefceac95f87d78e7e8"
+      "sourceHash": "05552427b715dc106dea40c725433b9320bfb897351c8eadc4414b39c5fde3f1"
     },
     "slimsh-linux-arm64": {
       "file": "linux-arm64/slimsh",
@@ -29,7 +29,7 @@
       "file": "darwin-arm64/lil-hook",
       "bytes": 1133280,
       "sha256": "17c76be064d1a0bbedfea2bdd635e9f36a50063bda9a7f5606fdf9b7e60cbbc5",
-      "sourceHash": "fb87852c28c7530e3962e305d6e9fe19952395a5fe9a7aefceac95f87d78e7e8"
+      "sourceHash": "05552427b715dc106dea40c725433b9320bfb897351c8eadc4414b39c5fde3f1"
     },
     "slimsh-darwin-arm64": {
       "file": "darwin-arm64/slimsh",
@@ -41,7 +41,7 @@
       "file": "darwin-x64/lil-hook",
       "bytes": 1247536,
       "sha256": "c088f70eae7ac6c1597502a3862a9b774924edb58fdea0b31bdfd76db6058998",
-      "sourceHash": "fb87852c28c7530e3962e305d6e9fe19952395a5fe9a7aefceac95f87d78e7e8"
+      "sourceHash": "05552427b715dc106dea40c725433b9320bfb897351c8eadc4414b39c5fde3f1"
     },
     "slimsh-darwin-x64": {
       "file": "darwin-x64/slimsh",
@@ -51,9 +51,9 @@
     },
     "lil-hook-windows-x64": {
       "file": "windows-x64/lil-hook.exe",
-      "bytes": 1284096,
-      "sha256": "014ef5813f68405b8075095bc0d85acbc1e6e4d8833235a5c37f002ba0d0bb0c",
-      "sourceHash": "fb87852c28c7530e3962e305d6e9fe19952395a5fe9a7aefceac95f87d78e7e8"
+      "bytes": 1190400,
+      "sha256": "df7e875d18ff83228b09c0ecf85c8f3f78c2cbb8f0346c71c76aa5ed7e1152e6",
+      "sourceHash": "05552427b715dc106dea40c725433b9320bfb897351c8eadc4414b39c5fde3f1"
     },
     "slimsh-windows-x64": {
       "file": "windows-x64/slimsh.exe",

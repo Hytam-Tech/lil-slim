@@ -2,7 +2,6 @@
 name: sage
 description: Strategic technical advisor. Use for architecture decisions, hard debugging, high-stakes trade-offs, and simplification when the straightforward approach has failed. Not for merge-readiness review of finished work. Read-only.
 disallowedTools: Edit, Write, NotebookEdit, Bash, PowerShell, Monitor
-model: sonnet
 effort: high
 ---
 
