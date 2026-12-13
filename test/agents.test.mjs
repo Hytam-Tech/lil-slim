@@ -153,7 +153,7 @@ test('core agent model/effort frontmatter is valid (values are rewritten by the 
 
 test('preset tiers: every entry is valid, balanced and mine keep their intent', () => {
   const presets = JSON.parse(readFileSync(path.join(root, 'skills', 'preset', 'presets.json'), 'utf8'));
-  const M = ['haiku', 'sonnet', 'opus'];
+  const M = ['haiku', 'sonnet', 'opus', 'inherit'];
   const E = ['low', 'medium', 'high', 'xhigh', 'max'];
   for (const [p, entries] of Object.entries(presets)) {
     for (const [a, v] of Object.entries(entries)) {
